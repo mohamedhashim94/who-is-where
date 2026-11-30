@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>setup</title><meta name="robots" content="noindex">
+<script src="config.js"></script>
+<form onsubmit="return go(event)" style="font:16px sans-serif;padding:20px"><input id="p" type="password" autocomplete="new-password" placeholder="admin password"> <button id="b">set</button> <div id="o"></div></form>
+<script>async function go(e){e.preventDefault();const r=await fetch(CFG.url+'/rest/v1/rpc/app_setup_admin',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify({p_pass:document.getElementById('p').value})});const j=await r.json();document.getElementById('o').textContent=JSON.stringify(j);return false}</script>
