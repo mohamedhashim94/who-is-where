@@ -191,7 +191,9 @@ function modal(html){$('#ov').innerHTML=`<div class="ov" onclick="if(event.targe
 function closeM(){$('#ov').innerHTML=''}
 function logout(silent){pend=null;savePend();tab='br';if(token&&!silent)api('logout');token=null;localStorage.removeItem('wiw.tok');if(poll)clearInterval(poll);D=null;view='home';mode='login';closeM();render();tabsUI()}
 async function load(){const r=await api('data');if(r.ok){D=r.j;D.branches.sort((a,b)=>String(a.code).localeCompare(String(b.code),'en',{numeric:true,sensitivity:'base'})||String(a.name).localeCompare(String(b.name),'ar'));bad=false;A=D.areas||[];if(PHt!==token){PHt=token;rpc('app_area_photos',{p_token:token}).then(x=>{PH=x.ok&&x.j&&typeof x.j==='object'?x.j:{};render()})}afterLoad();render()}else if(r.net){bad=true;render(true)}}
-function live(){if(poll)clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&token&&!busy&&!$('#ov').innerHTML){load();if(view==='admin'&&isAdmin())showLog()}},4000)}
+let lastV=null,lastFull=0;
+async function tick(){const r=await rpc('app_ver',{p_token:token});const v=r.ok&&r.j&&r.j.v;if(v&&v===lastV&&Date.now()-lastFull<300000)return;await load();if(!bad&&v){lastV=v;lastFull=Date.now()}else lastV=null}
+function live(){lastV=null;if(poll)clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&token&&!busy&&!$('#ov').innerHTML){tick();if(view==='admin'&&isAdmin())showLog()}},4000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
 const iAm=()=>D&&D.me.role==='staff'?D.staff.find(s=>s.id===D.me.id):null;
 const isAdmin=()=>D&&D.me.role==='admin';
