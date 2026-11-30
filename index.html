@@ -342,6 +342,18 @@ async function doAreaDel(id){const r=await api('delarea',{id});closeM();if(!r.ok
 function askAreaBr(id){const a=D.areas.find(x=>x.id===id);const cur=D.branches.filter(b=>b.areaId===id).map(b=>b.code).join('\n');modal(`<h3>فروع ${esc(a.name)}</h3><div class="hint">اكتب كود كل فرع في سطر (أو بمسافة/فاصلة). أي فرع هتكتبه هيتنقل لمديره الجديد.</div><textarea class="f" id="arc" dir="ltr">${esc(cur)}</textarea><div id="arm"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" onclick="doAreaBr('${id}')">حفظ</button></div>`)}
 async function doAreaBr(id){const codes=$('#arc').value.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);const r=await api('areabr',{id,codes});if(!r.ok){$('#arm').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;return}if(r.j&&r.j.fail){$('#arm').innerHTML=`<div class="msg err">${esc(r.j.fail)}: ${esc((r.j.missing||[]).join(' '))}</div>`;return}closeM();toast('اتحفظ');await load();rerenderAdmin()}
 
+/* auto-update: reload when a new version is published, only when it is safe */
+(()=>{const F=['index.html','shift.html'];let base=null,hdr=null,newer=false,lastIn=Date.now();
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{lastIn=Date.now()},true));
+const sig=async()=>{try{const r=await fetch('index.html',{method:'HEAD',cache:'no-store'});return r.ok?(r.headers.get('etag')||'')+'|'+(r.headers.get('last-modified')||''):null}catch(e){return null}};
+const hash=async()=>{try{let t='';for(const f of F){const r=await fetch(f,{cache:'no-store'});if(!r.ok)return null;t+=await r.text()}let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length}catch(e){return null}};
+const safe=()=>{const a=document.activeElement;return !busy&&!pend&&!flushing&&!$('#ov').innerHTML&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&Date.now()-lastIn>(document.hidden?3000:45000)&&!(tab==='sh'&&!document.hidden)};
+const apply=()=>{if(newer&&safe())location.reload()};
+window.wivCheck=async()=>{if(!navigator.onLine)return;const s=await sig();if(!s)return;if(base===null){hdr=s;base=await hash();return}
+ if(s!==hdr){const h=await hash();if(h){hdr=s;if(h!==base)newer=true}}apply()};
+setTimeout(wivCheck,5000);setInterval(wivCheck,300000);setInterval(apply,5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wivCheck()});})();
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=4',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 if(token){render();load().then(()=>{if(D)live()})}else render();
 </script>
