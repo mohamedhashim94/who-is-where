@@ -168,6 +168,7 @@ const api=async(p,b={})=>{let r;
  else if(p==='import')r=await rpc('app_import',{p_token:token,p_rows:b.rows,p_replace:!!b.replace});
  else if(p==='export')r=await rpc('app_export',{p_token:token});
  else if(p==='reset')r=await rpc('app_reset_pin',{p_token:token,p_id:b.id});
+ else if(p==='clearlog')r=await rpc('app_clear_log',{p_token:token});
  else if(p==='addstaff')r=await rpc('app_add_staff',{p_token:token,p_name:b.name,p_phone:b.phone,p_branch_id:b.branch});
  else if(p==='editstaff')r=await rpc('app_edit_staff',{p_token:token,p_id:b.id,p_name:b.name,p_phone:b.phone});
  else if(p==='addbranch')r=await rpc('app_add_branch',{p_token:token,p_name:b.name,p_code:b.code||null});
@@ -268,6 +269,7 @@ function render(soft){
  }else if(view==='admin'&&isAdmin()){
   header('الإدارة','',true);
   h+=`<div class="sec">سجل اليوم · ${new Date().toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long'})}</div><div class="card" id="lg"><div class="sk" style="height:60px"></div></div>
+  <button class="btn sec2" style="margin:0 0 12px" onclick="askClearLog()">مسح سجل التغييرات</button>
   ${areaAdmin()}<div class="sec">أدوات</div><div class="card"><button class="btn sec2" style="margin-top:0" onclick="exp()">تحميل نسخة احتياطية (ملف)</button>
   <label for="rs">إعادة ضبط PIN موظف</label><input class="f ltr" id="rs" type="tel" placeholder="رقم الموبايل"><div id="rm"></div><button class="btn sec2" onclick="rst()">إعادة ضبط</button></div>`;
  }
@@ -292,6 +294,8 @@ function askDel(id){const s=D.staff.find(x=>x.id===id);modal(`<h3>حذف موظ�
 async function delS(id){const bt=$('#db');bt.disabled=true;const r=await api('delstaff',{id});closeM();if(!r.ok)toast(r.j.error);else toast('اتحذف الموظف');await load()}
 function logRow(c){return `<div class="lg"><div class="n"><b><span class="tag ${c.action==='join'?'add':c.action==='status'?'st':c.action==='addbranch'?'add':c.action==='delbranch'?'del':c.action==='edit'?'ed':c.action==='delete'?'del':c.action}">${c.action==='add'?'إضافة':c.action==='join'?'انضمام ذاتي':c.action==='addbranch'?'فرع جديد':c.action==='delbranch'?'حذف فرع':c.action==='edit'?'تعديل':c.action==='del'||c.action==='delete'?'حذف':'حالة → '+esc(c.status)}</span>${esc(c.name)}</b><small>${c.action==='delbranch'?esc('اتحذف '+(c.n||0)+' موظف مع الفرع')+'<br>':''}${c.action==='edit'?esc((c.old_name||'')+' ('+(c.old_phone||'')+') ← '+c.name+' ('+c.phone+')')+'<br>':''}${esc(c.branch)} · بواسطة ${esc(c.actor)} · ${fmt(c.t)}${c.undone?' · اتراجع عنه':''}</small></div>${c.undone?'':`<button class="sm" onclick="undo(${c.id})">تراجع</button>`}</div>`}
 let logN=0;
+function askClearLog(){modal(`<h3>مسح سجل التغييرات</h3><p style="margin:6px 0 0">هتمسح سجل «مين في الفرع» كله نهائيًا. مش هيتمسح أي موظف ولا حالة ولا PIN، وسجل شيفتي مش هيتأثر. بعد المسح مش هتقدر تتراجع عن العمليات اللي كانت في السجل.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="clb" onclick="doClearLog()">امسح السجل</button></div>`)}
+async function doClearLog(){const bt=$('#clb');if(bt)bt.disabled=true;const r=await api('clearlog');closeM();if(!r.ok)return toast(r.j.error);toast('اتمسح السجل');const e=$('#lg');if(e){e.dataset.last='';e.innerHTML=''}showLog()}
 async function showLog(more){const el=$('#lg');if(!el)return;const last=more&&el.dataset.last;const r=await api('log',{before:last?+last:null});if(!$('#lg'))return;el.dataset.loaded=1;if(!r.ok){el.innerHTML=`<div class="msg err" style="margin:0">${esc(r.j.error)}</div>`;return}
  const rows=r.j.rows||[];const old=$('#lgm');if(old)old.remove();
  if(!more){el.innerHTML=rows.length?'':'<div class="empty" style="padding:14px">مفيش تغييرات النهاردة</div>'}
