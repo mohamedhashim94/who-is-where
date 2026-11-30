@@ -51,6 +51,7 @@ main{max-width:640px;margin:auto;padding:14px 14px 8px}
 .tile.mine{outline:2px solid var(--navy,#0f2a4a)}.myb svg{width:20px;height:20px}.myb{margin:-4px 0 12px;font-size:14px;height:46px}
 .tile{background:var(--card);border:0;border-radius:var(--r);padding:14px;text-align:start;box-shadow:0 1px 2px #0f172a0d,0 4px 14px #0f172a0a;cursor:pointer;min-height:112px;display:flex;flex-direction:column;gap:6px}
 .tile:active{transform:scale(.98)}
+.ah{display:flex;align-items:center;gap:10px}.av{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;background:#e8eef9;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
 .tile b{font-size:15px;line-height:1.3;font-weight:600}
 .chip{align-self:flex-start;background:#e8eef9;color:var(--navy2);border-radius:7px;padding:1px 8px;font-size:12px;font-weight:600;direction:ltr}
 .bar{height:6px;border-radius:9px;background:var(--off-bg);overflow:hidden;margin-top:auto}
@@ -188,7 +189,7 @@ modal(`<div class="bh"><h3>كل الفروع (${L.length})</h3><button class="bt
 function modal(html){$('#ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeM()"><div class="sheet">${html}</div></div>`}
 function closeM(){$('#ov').innerHTML=''}
 function logout(silent){pend=null;savePend();tab='br';if(token&&!silent)api('logout');token=null;localStorage.removeItem('tok');if(poll)clearInterval(poll);D=null;view='home';mode='login';closeM();render();tabsUI()}
-async function load(){const r=await api('data');if(r.ok){D=r.j;D.branches.sort((a,b)=>String(a.code).localeCompare(String(b.code),'en',{numeric:true,sensitivity:'base'})||String(a.name).localeCompare(String(b.name),'ar'));bad=false;A=D.areas||[];afterLoad();render()}else if(r.net){bad=true;render(true)}}
+async function load(){const r=await api('data');if(r.ok){D=r.j;D.branches.sort((a,b)=>String(a.code).localeCompare(String(b.code),'en',{numeric:true,sensitivity:'base'})||String(a.name).localeCompare(String(b.name),'ar'));bad=false;A=D.areas||[];if(PHt!==token){PHt=token;rpc('app_area_photos',{p_token:token}).then(x=>{PH=x.ok&&x.j&&typeof x.j==='object'?x.j:{};render()})}afterLoad();render()}else if(r.net){bad=true;render(true)}}
 function live(){if(poll)clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&token&&!busy&&!$('#ov').innerHTML){load();if(view==='admin'&&isAdmin())showLog()}},4000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
 const iAm=()=>D&&D.me.role==='staff'?D.staff.find(s=>s.id===D.me.id):null;
@@ -217,7 +218,7 @@ function skel(){return '<div class="sk" style="height:84px"></div><div class="gr
 function meCard(){const m=iAm();if(!m)return '';return `<div class="me"><div class="t"><b>${esc(m.name)}</b><small>حالتي دلوقتي: ${m.status==='On'?'متواجد':'مش متواجد'}</small></div><button class="sw ${m.status}" aria-label="تغيير حالتي" onclick="tog('${m.id}','${m.status}',this)"><em>${m.status}</em><span></span></button></div>${view==='home'?`<button class="btn sec2 myb" onclick="go('branch','${m.branchId}')">${IC.people} فريق فرعي: ${esc((D.branches.find(x=>x.id===m.branchId)||{}).name||'')} · إضافة وحذف موظفين</button>`:''}`}
 function stats(list,sc,cur,nb){const on=list.filter(s=>s.status==='On').length;const o=(f)=>`onclick="openList('${f}','${sc||''}')"`;const c=f=>cur===f?' sel':'';return `<div class="stats"><button class="stat on${c('On')}" ${o('On')} aria-label="عرض المتواجدين"><b>${on}</b><small>On</small></button><button class="stat off${c('Off')}" ${o('Off')} aria-label="عرض الغير متواجدين"><b>${list.length-on}</b><small>Off</small></button><button class="stat${c('all')}" ${o('all')} aria-label="عرض الكل"><b>${list.length}</b><small>الإجمالي</small></button>${nb!=null?`<button class="stat br" onclick="openBranches()" aria-label="عرض كل الفروع"><b>${nb}</b><small>الفروع</small></button>`:''}</div>`}
 let lf='all',lsc='',lret={view:'home',branch:null};
-let A=[],area=null,hv='br',fromArea=false;
+let A=[],area=null,hv='br',fromArea=false,PH={},PHt=null;
 const areaBr=a=>D.branches.filter(b=>b.areaId===a.id);
 const areaCnt=a=>{const ids=areaBr(a).map(b=>b.id);const st=D.staff.filter(s=>ids.includes(s.branchId));const on=st.filter(s=>s.status==='On').length;return {nb:ids.length,n:st.length,on,off:st.length-on,st}};
 const openArea=id=>{area=id;fromArea=true;go('area')};
@@ -243,7 +244,7 @@ function render(soft){
   const qq=q.trim().toLowerCase();
   if(qq){const res=D.staff.filter(s=>{const b=D.branches.find(x=>x.id===s.branchId)||{};return (s.name+' '+(s.phone||'')+' '+b.name+' '+b.code).toLowerCase().includes(qq)});
    h+=`<div class="sec">نتائج البحث (${res.length})</div>`+(res.length?res.slice(0,60).map(s=>staffRow(s,true,false)).join(''):`<div class="empty">${IC.people}<div>مفيش نتائج</div></div>`)}
-  else if(hv==='ar'&&A.length){h+='<div class="sec">مديرين المناطق</div><div class="grid">'+A.map(a=>{const c=areaCnt(a);return `<button class="tile" onclick="openArea('${esc(a.id)}')"><b>${esc(a.name)}</b><span class="chip">${c.nb} فرع</span><div class="cnt"><span class="g">${c.on} On</span><span class="r">${c.off} Off</span></div><div class="bar"><i style="width:${c.n?Math.round(c.on/c.n*100):0}%"></i></div></button>`}).join('')+'</div>'}
+  else if(hv==='ar'&&A.length){h+='<div class="sec">مديرين المناطق</div><div class="grid">'+A.map(a=>{const c=areaCnt(a);return `<button class="tile" onclick="openArea('${esc(a.id)}')"><div class="ah">${PH[a.id]?`<img class="av" alt="" src="${PH[a.id]}">`:''}<b>${esc(a.name)}</b></div><span class="chip">${c.nb} فرع</span><div class="cnt"><span class="g">${c.on} On</span><span class="r">${c.off} Off</span></div><div class="bar"><i style="width:${c.n?Math.round(c.on/c.n*100):0}%"></i></div></button>`}).join('')+'</div>'}
   else{h+='<div class="sec">الفروع</div>'+(isAdmin()?`<button class="btn sec2" style="margin:0 0 12px" onclick="askBranch()">${IC.plus} إضافة فرع</button>`:'');
    h+=D.branches.length?'<div class="grid">'+D.branches.map(b=>{const c=cntOf(b.id);return `<button class="tile${iAm()&&iAm().branchId===b.id?' mine':''}" onclick="go('branch','${b.id}')"><b>${esc(b.name)}</b><span class="chip">${esc(b.code)}</span><div class="cnt"><span class="g">${c.on} On</span><span class="r">${c.off} Off</span></div><div class="bar"><i style="width:${c.n?Math.round(c.on/c.n*100):0}%"></i></div></button>`}).join('')+'</div>':`<div class="empty">${IC.people}<div>مفيش فروع لسه</div>${isAdmin()?'':''}</div>`}
  }else if(view==='area'){
