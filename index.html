@@ -33,12 +33,12 @@ main{max-width:640px;margin:auto;padding:14px 14px 8px}
 .mt{margin-top:12px}.sec{font-size:13px;font-weight:600;color:var(--mut);margin:18px 4px 8px}
 .me{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:var(--r);padding:16px 18px}
 .me .t{flex:1;min-width:0}.me b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me small{opacity:.8}
-.sw{position:relative;width:92px;height:48px;border-radius:99px;border:0;cursor:pointer;transition:background .2s;flex:none;color:#fff;font-weight:700;font-size:15px}
+.sw{position:relative;width:78px;height:41px;border-radius:99px;border:0;cursor:pointer;transition:background .2s;flex:none;color:#fff;font-weight:700;font-size:13px}
 .sw.On{background:var(--on)}.sw.Off{background:var(--off)}
-.sw span{position:absolute;top:5px;width:38px;height:38px;border-radius:50%;background:#fff;transition:inset .2s;box-shadow:0 1px 3px #0004}
-.sw.On span{inset-inline-start:5px}.sw.Off span{inset-inline-start:49px}
-.sw em{font-style:normal;position:absolute;top:0;bottom:0;display:grid;place-items:center;width:46px}
-.sw.On em{inset-inline-end:4px}.sw.Off em{inset-inline-start:4px}
+.sw span{position:absolute;top:4px;width:33px;height:33px;border-radius:50%;background:#fff;transition:inset .2s;box-shadow:0 1px 3px #0004}
+.sw.On span{inset-inline-start:4px}.sw.Off span{inset-inline-start:41px}
+.sw em{font-style:normal;position:absolute;top:0;bottom:0;display:grid;place-items:center;width:39px}
+.sw.On em{inset-inline-end:3px}.sw.Off em{inset-inline-start:3px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px;margin-top:12px}
 .stat{background:var(--card);border-radius:14px;padding:12px;text-align:center;box-shadow:0 1px 2px #0f172a0d}
 .stat b{display:block;font-size:24px;line-height:1.1}.stat small{color:var(--mut);font-size:12px}
@@ -79,7 +79,7 @@ textarea.f{height:150px;padding:12px;direction:ltr;text-align:left;font-size:16p
 .hint{font-size:12.5px;color:var(--mut);margin:6px 2px 0}
 .btn{width:100%;height:50px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:600;font-size:16px;cursor:pointer;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn:active{opacity:.9}.btn.sec2{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
-.btn.danger{background:var(--off)}.btn[disabled]{opacity:.6}
+.btn.danger{background:var(--off)}.btn.small{width:fit-content;height:40px;padding:0 20px;font-size:14px;margin-inline:auto}.btn.small svg{width:18px;height:18px}.btn.danger.small{background:transparent;color:var(--off);border:1.5px solid var(--off)}.btn[disabled]{opacity:.6}
 .msg{border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
 .msg.err{background:var(--off-bg);color:var(--off-ink)}.msg.ok{background:var(--on-bg);color:var(--on-ink)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:#e8edf5;border-radius:12px;padding:4px;margin-bottom:6px}
@@ -111,7 +111,7 @@ textarea.f{height:150px;padding:12px;direction:ltr;text-align:left;font-size:16p
 .lg{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .lg:last-child{border:0}.lg .n{flex:1;min-width:0}.lg b{font-size:14.5px;display:block}.lg small{color:var(--mut);font-size:12.5px}
 .tag{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;margin-inline-end:6px}
-.sw.sm{width:78px;height:42px}.sw.sm span{top:4px;width:34px;height:34px}.sw.sm.On span{inset-inline-start:4px}.sw.sm.Off span{inset-inline-start:40px}.sw.sm em{width:38px;font-size:13px}.sw.sm.On em{inset-inline-end:3px}.sw.sm.Off em{inset-inline-start:3px}
+.sw.sm{width:66px;height:36px}.sw.sm span{top:3px;width:30px;height:30px}.sw.sm.On span{inset-inline-start:3px}.sw.sm.Off span{inset-inline-start:33px}.sw.sm em{width:32px;font-size:11px}.sw.sm.On em{inset-inline-end:3px}.sw.sm.Off em{inset-inline-start:3px}
 .pill.tgl{border:0;cursor:pointer;min-width:62px;min-height:44px;padding:0 14px;font-family:inherit;font-size:14px}.pill.tgl:active{opacity:.8}
 .stat{cursor:pointer;border:0;font-family:inherit;color:inherit;width:100%}.stat:active{transform:scale(.97)}.stat.sel{outline:2px solid var(--navy,#0f2a4a)}
 .tag.st{background:#e0e7ff;color:#3730a3}
@@ -147,6 +147,7 @@ textarea.f{min-height:120px;direction:ltr;font-family:monospace}
 const SUPA_URL=window.CFG.url,SUPA_KEY=window.CFG.key;
 const $=s=>document.querySelector(s);
 const IC={
+ addp:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg>',
  back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
  out:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
  gear:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
@@ -268,8 +269,8 @@ function render(soft){
   header(b.name,`<span style="direction:ltr;display:inline-block">${esc(b.code)}</span>`,true);
   h+=meCard()+stats(st,b.id);
   h+='<div class="sec">فريق الفرع</div>'+(st.length?st.map(s=>staffRow(s,false,canEdit(b.id))).join(''):`<div class="empty">${IC.people}<div>مفيش موظفين في الفرع</div></div>`);
-  if(canEdit(b.id))h+=`<button class="btn sec2" onclick="askAdd('${b.id}')">${IC.plus} إضافة موظف</button>`;
-  if(isAdmin())h+=`<button class="btn danger" style="margin-top:22px" onclick="askDelBranch('${b.id}')">${IC.trash} حذف الفرع بالكامل</button>`;
+  if(canEdit(b.id))h+=`<button class="btn sec2 small" onclick="askAdd('${b.id}')">${IC.addp} إضافة موظف</button>`;
+  if(isAdmin())h+=`<button class="btn danger small" style="margin-top:22px" onclick="askDelBranch('${b.id}')">${IC.trash} حذف الفرع بالكامل</button>`;
  }else if(view==='list'){
   const isA=String(lsc).startsWith('@');const aa=isA?A.find(x=>x.id===lsc.slice(1)):null;const aids=aa?areaBr(aa).map(b=>b.id):[];const base=isA?D.staff.filter(s=>aids.includes(s.branchId)):(lsc?D.staff.filter(s=>s.branchId===lsc):D.staff);const bb=(!isA&&lsc)?D.branches.find(x=>x.id===lsc):null;
   const lst=base.filter(s=>lf==='all'||s.status===lf).sort((x,y)=>(D.branches.findIndex(b=>b.id===x.branchId)-D.branches.findIndex(b=>b.id===y.branchId))||x.name.localeCompare(y.name,'ar'));
