@@ -93,7 +93,9 @@ textarea.f{height:150px;padding:12px;direction:ltr;text-align:left;font-size:16p
 .sk{border-radius:var(--r);background:linear-gradient(90deg,#e9edf4 25%,#f4f6fa 37%,#e9edf4 63%);background-size:400% 100%;animation:sh 1.3s infinite;height:112px}
 @keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
 .banner{background:var(--off-bg);color:var(--off-ink);padding:8px 14px;text-align:center;font-size:13.5px;font-weight:600}
-.credit{text-align:center;color:#8a97ab;font-size:12.5px;padding:22px 0 calc(26px + env(safe-area-inset-bottom));letter-spacing:.2px}
+.credit{text-align:center;color:#8a97ab;font-size:13.5px;line-height:1.55;padding:22px 0 calc(26px + env(safe-area-inset-bottom));letter-spacing:.3px}
+.credit .c1{display:block;font-weight:600}
+.credit .c2{display:block;font-size:12px;opacity:.75;margin-top:3px}
 .bl{max-height:min(62vh,520px);overflow-y:auto;margin:8px -4px 0;padding:0 4px;-webkit-overflow-scrolling:touch}
 .bi{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 6px;border:0;border-bottom:1px solid var(--line);background:none;font-family:inherit;color:inherit;text-align:start;cursor:pointer}
 .bi:last-child{border:0}.bi:active{background:#f1f5fb}.bi.mine{background:#eef7f0}
@@ -136,7 +138,7 @@ textarea.f{min-height:120px;direction:ltr;font-family:monospace}
 <header><div class="hbar" id="hb"></div></header>
 <div id="bn"></div>
 <main id="app"></main>
-<div class="credit">Designed by Mohamed Hashim © 2026 - All Rights Reserved</div>
+<div class="credit"><span class="c1">Designed by Mohamed Hashim</span><span class="c2">© 2026 - All Rights Reserved</span></div>
 <iframe id="shf" title="شيفتي" src="about:blank" style="display:none"></iframe>
 <nav id="tb" style="display:none"></nav>
 <div id="ov"></div><div id="ts"></div>
