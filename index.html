@@ -193,7 +193,7 @@ function logout(silent){pend=null;savePend();tab='br';if(token&&!silent)api('log
 async function load(){const r=await api('data');if(r.ok){D=r.j;D.branches.sort((a,b)=>String(a.code).localeCompare(String(b.code),'en',{numeric:true,sensitivity:'base'})||String(a.name).localeCompare(String(b.name),'ar'));bad=false;A=D.areas||[];if(PHt!==token){PHt=token;rpc('app_area_photos',{p_token:token}).then(x=>{PH=x.ok&&x.j&&typeof x.j==='object'?x.j:{};render()})}afterLoad();render()}else if(r.net){bad=true;render(true)}}
 let lastV=null,lastFull=0;
 async function tick(){const r=await rpc('app_ver',{p_token:token});const v=r.ok&&r.j&&r.j.v;if(v&&v===lastV&&Date.now()-lastFull<300000)return;await load();if(!bad&&v){lastV=v;lastFull=Date.now()}else lastV=null}
-function live(){lastV=null;if(poll)clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&token&&!busy&&!$('#ov').innerHTML){tick();if(view==='admin'&&isAdmin())showLog()}},4000)}
+function live(){lastV=null;if(poll)clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&token&&!busy&&!$('#ov').innerHTML){tick();if(view==='admin'&&isAdmin())showLog()}},2000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
 const iAm=()=>D&&D.me.role==='staff'?D.staff.find(s=>s.id===D.me.id):null;
 const isAdmin=()=>D&&D.me.role==='admin';
@@ -332,7 +332,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.
  if(e.data.type==='shift'&&iAm()&&(e.data.status==='On'||e.data.status==='Off')){pend={status:e.data.status,ts:Date.now()};savePend();flushPend()}
  else if(e.data.type==='ready')tellShefty()});
 window.addEventListener('online',flushPend);
-setInterval(()=>{if(pend)flushPend()},4000);
+setInterval(()=>{if(pend)flushPend()},2000);
 /* ===== إدارة مديرين المناطق ===== */
 function rerenderAdmin(){$('#app').innerHTML='';lastH='';render()}
 function areaAdmin(){const ar=D.areas||[];return `<div class="sec">مديرين المناطق</div><div class="card"><div id="arl">${ar.map(a=>{const n=D.branches.filter(b=>b.areaId===a.id).length;return `<div class="arow"><b>${esc(a.name)}<br><small>${n} فرع</small></b><button onclick="askAreaBr('${a.id}')">الفروع</button><button onclick="askAreaRen('${a.id}')">اسم</button><button onclick="askAreaDel('${a.id}')" aria-label="حذف">🗑</button></div>`}).join('')||'<div class="empty" style="padding:10px">مفيش مديرين لسه</div>'}</div><label for="an2">إضافة مدير منطقة</label><input class="f" id="an2" autocomplete="off" placeholder="اسم المدير"><div id="am2"></div><button class="btn sec2" onclick="addArea()">إضافة</button></div>`}
