@@ -31,3 +31,4 @@ end $function$
 drop function if exists app_add_coverage(text,uuid,uuid,uuid,text);
 drop function if exists app_del_coverage(text,uuid);
 drop table if exists coverage;
+drop function if exists _cov_cut();
