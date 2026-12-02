@@ -272,7 +272,7 @@ function covSection(){const L=covList();
  h+=L.map(c=>{const s=D.staff.find(x=>x.id===c.staffId)||{name:'؟'};return `<div class="cvc"><div class="t"><div class="n"><b>${esc(s.name)}</b><small>${esc(brName(c.homeId))} ← ${esc(brName(c.coverId))}</small></div><span class="sh" style="direction:ltr">${esc(c.shift)}</span>${canCov()?`<button class="cvx" aria-label="حذف التغطية" onclick="cvDel('${c.id}')">✕</button>`:''}</div></div>`}).join('');
  return h}
 const cvG=k=>cvD.find(x=>x.k===k);
-function cvAdd(){cvD.push({k:++cvK,emp:'',home:'',cov:'',shift:'',qemp:'',qhome:'',qcov:''});render()}
+function cvAdd(){const m=iAm();cvD.push({k:++cvK,emp:m?m.id:'',home:m?m.branchId:'',cov:'',shift:'',qemp:'',qhome:'',qcov:''});render()}
 function cvCancel(k){cvD=cvD.filter(x=>x.k!==k);render()}
 function cvQ(k,f,v){const d=cvG(k);if(d){d['q'+f]=v;render()}}
 function cvSet(k,f,id){const d=cvG(k);if(!d)return;d[f]=id;if(f==='emp'){const s=D.staff.find(x=>x.id===id);if(s&&!d.home)d.home=s.branchId}render()}
