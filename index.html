@@ -62,9 +62,9 @@ main{max-width:640px;margin:auto;padding:14px 14px 8px}
 .row.On{border-inline-start-color:var(--on);background:linear-gradient(90deg,#fff,#f6fcf8)}
 .row.Off{border-inline-start-color:var(--off);background:linear-gradient(90deg,#fff,#fef7f7)}
 .row.cov{border-inline-start-color:#eab308;background:#fef3b0;box-shadow:0 0 0 1.5px #facc15}.row.cov .av{background:#fde047;color:#713f12}
-.cvc{background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 1px 2px #0f172a0d;border-inline-start:5px solid #eab308}
-.cvc .t{display:flex;align-items:center;gap:10px}.cvc .t .n{flex:1;min-width:0}.cvc .t b{display:block;font-size:15.5px;font-weight:600}.cvc .t small{color:var(--mut);font-size:13px}
-.cvc .sh{background:#fef3c7;color:#854d0e;border-radius:7px;padding:2px 9px;font-size:12.5px;font-weight:600;flex:none}
+.cvc{background:var(--card);border-radius:10px;padding:6px 10px;margin-bottom:5px;box-shadow:0 1px 2px #0f172a0d;border-inline-start:4px solid #eab308}
+.cvc .t{display:flex;align-items:center;gap:10px}.cvc .t .n{flex:1;min-width:0}.cvc .t b{display:block;font-size:13px;font-weight:600;line-height:1.3}.cvc .t small{color:var(--mut);font-size:11.5px;line-height:1.3}.cvc .cvx{min-width:28px;min-height:28px;font-size:15px}
+.cvc .sh{background:#fef3c7;color:#854d0e;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;flex:none}
 .cvd{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px #0f172a0d;border:1.5px dashed #eab308}
 .cvd label{display:block;font-size:13px;color:var(--mut);margin:10px 2px 4px}.cvd input.f{height:44px}
 .cvs{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-weight:600}
@@ -254,13 +254,13 @@ const covList=()=>(D&&D.coverage)||[];
 const covOf=id=>covList().some(c=>c.staffId===id)?' cov':'';
 const canCov=()=>!!D;
 const brName=id=>(D.branches.find(b=>b.id===id)||{}).name||'';
-function cvPick(d,f,list,fmtf,fn){if(d[f])return `<div class="cvs"><span>${esc(fmtf(d[f]))}</span><button class="cvx" aria-label="مسح" onclick="cvClr(${d.k},'${f}')">✕</button></div>`;
+const cvLock=f=>!!iAm()&&f==='emp';
+function cvPick(d,f,list,fmtf,fn){if(d[f])return `<div class="cvs"><span>${esc(fmtf(d[f]))}</span>${cvLock(f)?'':`<button class="cvx" aria-label="مسح" onclick="cvClr(${d.k},'${f}')">✕</button>`}</div>`;
  const qq=(d['q'+f]||'').trim().toLowerCase();const res=qq?list.filter(x=>fn(x).toLowerCase().includes(qq)).slice(0,6):[];
  return `<input class="f" id="cv${d.k}${f}" autocomplete="off" placeholder="ابحث..." value="${esc(d['q'+f]||'')}" oninput="cvQ(${d.k},'${f}',this.value)">`+(res.length?`<div class="cvo">${res.map(x=>`<button onclick="cvSet(${d.k},'${f}','${x.id}')">${esc(f==='emp'?x.name+' · '+brName(x.branchId):x.name+' · '+x.code)}</button>`).join('')}</div>`:(qq?'<div class="hint" style="margin-top:6px">مفيش نتائج</div>':''))}
 function cvDraft(d){const stf=D.staff.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar'));
  return `<div class="cvd"><div style="display:flex;justify-content:space-between;align-items:center"><b>تغطية جديدة</b><button class="cvx" aria-label="إلغاء" onclick="cvCancel(${d.k})">✕</button></div>
  <label>اسم الموظف</label>${cvPick(d,'emp',stf,id=>{const s=D.staff.find(x=>x.id===id)||{};return s.name+' · '+brName(s.branchId)},x=>x.name+' '+(x.phone||''))}
- <label>الفرع الأساسي</label>${cvPick(d,'home',D.branches,brName,x=>x.name+' '+x.code)}
  <label>الفرع اللي هيغطيه</label>${cvPick(d,'cov',D.branches,brName,x=>x.name+' '+x.code)}
  <label>الشيفت</label><div class="cvh">${SHIFTS.map(x=>`<button class="${d.shift===x?'a':''}" onclick="cvShift(${d.k},'${x}')">${x}</button>`).join('')}</div>
  <button class="btn" id="cvb${d.k}" onclick="cvSave(${d.k})" style="margin-top:14px">حفظ</button></div>`}
@@ -275,10 +275,10 @@ const cvG=k=>cvD.find(x=>x.k===k);
 function cvAdd(){const m=iAm();cvD.push({k:++cvK,emp:m?m.id:'',home:m?m.branchId:'',cov:'',shift:'',qemp:'',qhome:'',qcov:''});render()}
 function cvCancel(k){cvD=cvD.filter(x=>x.k!==k);render()}
 function cvQ(k,f,v){const d=cvG(k);if(d){d['q'+f]=v;render()}}
-function cvSet(k,f,id){const d=cvG(k);if(!d)return;d[f]=id;if(f==='emp'){const s=D.staff.find(x=>x.id===id);if(s&&!d.home)d.home=s.branchId}render()}
-function cvClr(k,f){const d=cvG(k);if(d){d[f]='';d['q'+f]='';render()}}
+function cvSet(k,f,id){const d=cvG(k);if(!d||cvLock(f))return;d[f]=id;if(f==='emp'){const s=D.staff.find(x=>x.id===id);d.home=s?s.branchId:''}render()}
+function cvClr(k,f){const d=cvG(k);if(d&&!cvLock(f)){d[f]='';if(f==='emp')d.home='';d['q'+f]='';render()}}
 function cvShift(k,x){const d=cvG(k);if(d){d.shift=x;render()}}
-async function cvSave(k){const d=cvG(k);if(!d)return;if(!d.emp||!d.home||!d.cov||!d.shift)return toast('كمّل الأربع بيانات');
+async function cvSave(k){const d=cvG(k);if(!d)return;if(!d.emp||!d.home||!d.cov||!d.shift)return toast('كمّل البيانات');
  busy=true;const r=await api('addcov',{staff:d.emp,home:d.home,cover:d.cov,shift:d.shift});busy=false;if(!r.ok)return toast(r.j.error);cvD=cvD.filter(x=>x.k!==k);toast('اتسجلت التغطية');await load()}
 function cvDel(id){modal(`<h3>حذف التغطية</h3><p style="margin:6px 0 0">هتشيل التغطية دي من القائمة.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="cvdb" onclick="cvDelGo('${id}')">حذف</button></div>`)}
 async function cvDelGo(id){const bt=$('#cvdb');if(bt)bt.disabled=true;const r=await api('delcov',{id});closeM();if(!r.ok)toast(r.j.error);else toast('اتشالت التغطية');await load()}
