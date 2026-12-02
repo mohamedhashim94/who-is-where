@@ -61,6 +61,16 @@ main{max-width:640px;margin:auto;padding:14px 14px 8px}
 .row{background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 2px #0f172a0d;border-inline-start:5px solid var(--line);min-height:68px}
 .row.On{border-inline-start-color:var(--on);background:linear-gradient(90deg,#fff,#f6fcf8)}
 .row.Off{border-inline-start-color:var(--off);background:linear-gradient(90deg,#fff,#fef7f7)}
+.row.cov{border-inline-start-color:#eab308;background:linear-gradient(90deg,#fff,#fefce8)}.row.cov .av{background:#fef3c7;color:#854d0e}
+.cvc{background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 1px 2px #0f172a0d;border-inline-start:5px solid #eab308}
+.cvc .t{display:flex;align-items:center;gap:10px}.cvc .t .n{flex:1;min-width:0}.cvc .t b{display:block;font-size:15.5px;font-weight:600}.cvc .t small{color:var(--mut);font-size:13px}
+.cvc .sh{background:#fef3c7;color:#854d0e;border-radius:7px;padding:2px 9px;font-size:12.5px;font-weight:600;flex:none}
+.cvd{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px #0f172a0d;border:1.5px dashed #eab308}
+.cvd label{display:block;font-size:13px;color:var(--mut);margin:10px 2px 4px}.cvd input.f{height:44px}
+.cvs{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-weight:600}
+.cvs button,.cvx{border:0;background:transparent;color:var(--mut);font-size:18px;cursor:pointer;min-width:36px;min-height:36px}
+.cvo button{display:block;width:100%;text-align:start;border:0;background:#fff;border-bottom:1px solid var(--line);padding:11px 12px;font-size:15px;font-family:inherit;cursor:pointer}.cvo{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:4px}
+.cvh{display:flex;gap:8px}.cvh button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}.cvh button.a{background:#fef3c7;border-color:#eab308;color:#854d0e}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;font-size:16px}
 .On .av{background:var(--on-bg);color:var(--on-ink)}.Off .av{background:var(--off-bg);color:var(--off-ink)}
 .row .n{flex:1;min-width:0}.row .n b{display:block;font-weight:600;font-size:15.5px;line-height:1.3}
@@ -185,6 +195,8 @@ const api=async(p,b={})=>{let r;
  else if(p==='renarea')r=await rpc('app_rename_area',{p_token:token,p_id:b.id,p_name:b.name});
  else if(p==='delarea')r=await rpc('app_delete_area',{p_token:token,p_id:b.id});
  else if(p==='areabr')r=await rpc('app_set_area_branches',{p_token:token,p_id:b.id,p_codes:b.codes});
+ else if(p==='addcov')r=await rpc('app_add_coverage',{p_token:token,p_staff_id:b.staff,p_home:b.home,p_cover:b.cover,p_shift:b.shift});
+ else if(p==='delcov')r=await rpc('app_del_coverage',{p_token:token,p_id:b.id});
  else if(p==='logout')r=await rpc('app_logout',{p_token:token});
  if(!r.ok&&r.j.error==='auth'&&token&&p!=='login'){logout(true);toast('انتهت الجلسة، ادخل تاني')}
  return r};
@@ -236,12 +248,46 @@ const openArea=id=>{area=id;fromArea=true;go('area')};
 function openList(f,sc){if(view!=='list')lret={view,branch};lf=f;lsc=sc||'';view='list';q='';$('#app').innerHTML='';window.scrollTo(0,0);render()}
 function goBack(){if(view==='list'){if(lret.view==='area')go('area');else go(lret.view,lret.branch)}else if(view==='branch'&&fromArea&&area){go('area')}else{fromArea=false;go('home')}}
 const canSt=s=>isAdmin()||(iAm()&&iAm().branchId===s.branchId);
+/* ===== تغطية ===== */
+const SHIFTS=['صباحي','مسائي','ليلي'];let cvD=[],cvK=0;
+const covList=()=>(D&&D.coverage)||[];
+const covOf=id=>covList().some(c=>c.staffId===id)?' cov':'';
+const canCov=()=>D&&(D.me.role==='admin'||D.me.role==='manager');
+const brName=id=>(D.branches.find(b=>b.id===id)||{}).name||'';
+function cvPick(d,f,list,fmtf,fn){if(d[f])return `<div class="cvs"><span>${esc(fmtf(d[f]))}</span><button class="cvx" aria-label="مسح" onclick="cvClr(${d.k},'${f}')">✕</button></div>`;
+ const qq=(d['q'+f]||'').trim().toLowerCase();const res=qq?list.filter(x=>fn(x).toLowerCase().includes(qq)).slice(0,6):[];
+ return `<input class="f" id="cv${d.k}${f}" autocomplete="off" placeholder="ابحث..." value="${esc(d['q'+f]||'')}" oninput="cvQ(${d.k},'${f}',this.value)">`+(res.length?`<div class="cvo">${res.map(x=>`<button onclick="cvSet(${d.k},'${f}','${x.id}')">${esc(f==='emp'?x.name+' · '+brName(x.branchId):x.name+' · '+x.code)}</button>`).join('')}</div>`:(qq?'<div class="hint" style="margin-top:6px">مفيش نتائج</div>':''))}
+function cvDraft(d){const stf=D.staff.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ return `<div class="cvd"><div style="display:flex;justify-content:space-between;align-items:center"><b>تغطية جديدة</b><button class="cvx" aria-label="إلغاء" onclick="cvCancel(${d.k})">✕</button></div>
+ <label>اسم الموظف</label>${cvPick(d,'emp',stf,id=>{const s=D.staff.find(x=>x.id===id)||{};return s.name+' · '+brName(s.branchId)},x=>x.name+' '+(x.phone||''))}
+ <label>فرعه الأصلي</label>${cvPick(d,'home',D.branches,brName,x=>x.name+' '+x.code)}
+ <label>الفرع اللي هيغطيه</label>${cvPick(d,'cov',D.branches,brName,x=>x.name+' '+x.code)}
+ <label>الشيفت</label><div class="cvh">${SHIFTS.map(x=>`<button class="${d.shift===x?'a':''}" onclick="cvShift(${d.k},'${x}')">${x}</button>`).join('')}</div>
+ <button class="btn" id="cvb${d.k}" onclick="cvSave(${d.k})" style="margin-top:14px">حفظ</button></div>`}
+function covSection(){const L=covList();
+ let h='<div class="sec">تغطية</div>';
+ if(canCov())h+=`<button class="btn sec2" style="margin:0 0 12px" onclick="cvAdd()">${IC.plus} إضافة تغطية</button>`;
+ h+=cvD.map(cvDraft).join('');
+ if(!L.length&&!cvD.length)h+=`<div class="empty">${IC.people}<div>مفيش حد بيغطي النهارده</div></div>`;
+ h+=L.map(c=>{const s=D.staff.find(x=>x.id===c.staffId)||{name:'؟'};return `<div class="cvc"><div class="t"><div class="n"><b>${esc(s.name)}</b><small>${esc(brName(c.homeId))} ← ${esc(brName(c.coverId))}</small></div><span class="sh">${esc(c.shift)}</span>${canCov()?`<button class="cvx" aria-label="حذف التغطية" onclick="cvDel('${c.id}')">✕</button>`:''}</div></div>`}).join('');
+ return h}
+const cvG=k=>cvD.find(x=>x.k===k);
+function cvAdd(){cvD.push({k:++cvK,emp:'',home:'',cov:'',shift:'',qemp:'',qhome:'',qcov:''});render()}
+function cvCancel(k){cvD=cvD.filter(x=>x.k!==k);render()}
+function cvQ(k,f,v){const d=cvG(k);if(d){d['q'+f]=v;render()}}
+function cvSet(k,f,id){const d=cvG(k);if(!d)return;d[f]=id;if(f==='emp'){const s=D.staff.find(x=>x.id===id);if(s&&!d.home)d.home=s.branchId}render()}
+function cvClr(k,f){const d=cvG(k);if(d){d[f]='';d['q'+f]='';render()}}
+function cvShift(k,x){const d=cvG(k);if(d){d.shift=x;render()}}
+async function cvSave(k){const d=cvG(k);if(!d)return;if(!d.emp||!d.home||!d.cov||!d.shift)return toast('كمّل الأربع بيانات');
+ busy=true;const r=await api('addcov',{staff:d.emp,home:d.home,cover:d.cov,shift:d.shift});busy=false;if(!r.ok)return toast(r.j.error);cvD=cvD.filter(x=>x.k!==k);toast('اتسجلت التغطية');await load()}
+function cvDel(id){modal(`<h3>حذف التغطية</h3><p style="margin:6px 0 0">هتشيل التغطية دي من القائمة.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="cvdb" onclick="cvDelGo('${id}')">حذف</button></div>`)}
+async function cvDelGo(id){const bt=$('#cvdb');if(bt)bt.disabled=true;const r=await api('delcov',{id});closeM();if(!r.ok)toast(r.j.error);else toast('اتشالت التغطية');await load()}
 function staffRow(s,showBranch,del){const b=D.branches.find(x=>x.id===s.branchId)||{};const me=iAm();
  const sw=canSt(s)?`<button class="sw sm ${s.status}" role="switch" aria-checked="${s.status==='On'}" aria-label="تغيير حالة ${esc(s.name)}" onclick="tog('${s.id}','${s.status}',this)"><em>${s.status}</em><span></span></button>`:`<span class="pill ${s.status}">${s.status}</span>`;
  const call=s.phone?`<a class="call" href="tel:${esc(s.phone)}" aria-label="اتصال بـ${esc(s.name)}">${IC.phone}</a>`:'';
  const head=`<div class="av">${esc(ini(s.name))}</div><div class="n"><b>${esc(s.name)}</b>${showBranch?`<small style="direction:rtl">${esc(b.name)} · </small>`:''}<small>${esc(s.phone||'')}</small></div>${sw}`;
- if(!del)return `<div class="row ${s.status}">${head}${call}</div>`;
- return `<div class="row ${s.status} cmp">${head}${call}<button class="ic" onclick="askEdit('${s.id}')" aria-label="تعديل بيانات ${esc(s.name)}">${IC.pen}</button>${me&&me.id===s.id?'':`<button class="ic dl" onclick="askDel('${s.id}')" aria-label="حذف ${esc(s.name)}">${IC.trash}</button>`}</div>`}
+ if(!del)return `<div class="row ${s.status}${covOf(s.id)}">${head}${call}</div>`;
+ return `<div class="row ${s.status}${covOf(s.id)} cmp">${head}${call}<button class="ic" onclick="askEdit('${s.id}')" aria-label="تعديل بيانات ${esc(s.name)}">${IC.pen}</button>${me&&me.id===s.id?'':`<button class="ic dl" onclick="askDel('${s.id}')" aria-label="حذف ${esc(s.name)}">${IC.trash}</button>`}</div>`}
 function render(soft){
  if(!token){$('#bn').innerHTML='';return loginView()}
  header('مين في فرع ...؟؟','');
@@ -257,7 +303,8 @@ function render(soft){
    h+=`<div class="sec">نتائج البحث (${res.length})</div>`+(res.length?res.slice(0,60).map(s=>staffRow(s,true,false)).join(''):`<div class="empty">${IC.people}<div>مفيش نتائج</div></div>`)}
   else if(hv==='ar'&&A.length){h+='<div class="sec">مديرين المناطق</div><div class="grid">'+A.map(a=>{const c=areaCnt(a);return `<button class="tile" onclick="openArea('${esc(a.id)}')"><div class="ah">${PH[a.id]?`<img class="av" alt="" src="${PH[a.id]}">`:''}<b>${esc(a.name)}</b></div><span class="chip">${c.nb} فرع</span><div class="cnt"><span class="g">${c.on} On</span><span class="r">${c.off} Off</span></div><div class="bar"><i style="width:${c.n?Math.round(c.on/c.n*100):0}%"></i></div></button>`}).join('')+'</div>'}
   else{h+='<div class="sec">الفروع</div>'+(isAdmin()?`<button class="btn sec2" style="margin:0 0 12px" onclick="askBranch()">${IC.plus} إضافة فرع</button>`:'');
-   h+=D.branches.length?'<div class="grid">'+D.branches.map(b=>{const c=cntOf(b.id);return `<button class="tile${iAm()&&iAm().branchId===b.id?' mine':''}" onclick="go('branch','${b.id}')"><b>${esc(b.name)}</b><span class="chip">${esc(b.code)}</span><div class="cnt"><span class="g">${c.on} On</span><span class="r">${c.off} Off</span></div><div class="bar"><i style="width:${c.n?Math.round(c.on/c.n*100):0}%"></i></div></button>`}).join('')+'</div>':`<div class="empty">${IC.people}<div>مفيش فروع لسه</div>${isAdmin()?'':''}</div>`}
+   h+=D.branches.length?'<div class="grid">'+D.branches.map(b=>{const c=cntOf(b.id);return `<button class="tile${iAm()&&iAm().branchId===b.id?' mine':''}" onclick="go('branch','${b.id}')"><b>${esc(b.name)}</b><span class="chip">${esc(b.code)}</span><div class="cnt"><span class="g">${c.on} On</span><span class="r">${c.off} Off</span></div><div class="bar"><i style="width:${c.n?Math.round(c.on/c.n*100):0}%"></i></div></button>`}).join('')+'</div>':`<div class="empty">${IC.people}<div>مفيش فروع لسه</div>${isAdmin()?'':''}</div>`;
+   h+=covSection()}
  }else if(view==='area'){
   const a=A.find(x=>x.id===area);if(!a){fromArea=false;go('home');return}
   const c=areaCnt(a),brs=areaBr(a);
