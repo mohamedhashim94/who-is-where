@@ -42,7 +42,7 @@ main{max-width:640px;margin:auto;padding:14px 14px 8px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px;margin-top:12px}
 .stat{background:var(--card);border-radius:14px;padding:12px;text-align:center;box-shadow:0 1px 2px #0f172a0d}
 .stat b{display:block;font-size:24px;line-height:1.1}.stat small{color:var(--mut);font-size:12px}
-.stat.br b{color:var(--navy,#0f2a4a)}.stat.on b{color:var(--on)}.stat.off b{color:var(--off)}
+.stat.cvs b{color:#ca8a04}.stat.cvs{background:#fef9c3}.stat.br b{color:var(--navy,#0f2a4a)}.stat.on b{color:var(--on)}.stat.off b{color:var(--off)}
 .search{position:relative;margin-top:12px}
 .search input{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 46px 0 14px;background:#fff;font-size:16px;outline:none}
 .search input:focus{border-color:var(--acc);box-shadow:0 0 0 3px #1d4ed822}
@@ -239,7 +239,7 @@ async function doLogin(e){e.preventDefault();const b=$('#go');const phone=$('#ph
  token=r.j.token;localStorage.setItem('wiw.tok',token);view='home';D=null;render();await load();live()}
 function skel(){return '<div class="sk" style="height:84px"></div><div class="grid mt"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>'}
 function meCard(){if(D&&D.me.role==='manager')return `<div class="me"><div class="t"><b>مرحبا بك ${esc(D.me.name||'مدير المنطقة')}</b><small>وضع المشاهدة فقط</small></div></div>`;if(D&&D.me.role==='admin')return `<div class="me"><div class="t"><b>مرحبا بك القائد الأعظم 👑</b></div></div>`;const m=iAm();if(!m)return '';return `<div class="me"><div class="t"><b>${esc(m.name)}</b><small>حالتي دلوقتي: ${m.status==='On'?'متواجد':'مش متواجد'}</small></div><button class="sw ${m.status}" aria-label="تغيير حالتي" onclick="tog('${m.id}','${m.status}',this)"><em>${m.status}</em><span></span></button></div>${view==='home'?`<button class="btn sec2 myb" onclick="go('branch','${m.branchId}')">${IC.people} فريق فرعي: ${esc((D.branches.find(x=>x.id===m.branchId)||{}).name||'')}</button>`:''}`}
-function stats(list,sc,cur,nb){const on=list.filter(s=>s.status==='On').length;const o=(f)=>`onclick="openList('${f}','${sc||''}')"`;const c=f=>cur===f?' sel':'';return `<div class="stats"><button class="stat on${c('On')}" ${o('On')} aria-label="عرض المتواجدين"><b>${on}</b><small>On</small></button><button class="stat off${c('Off')}" ${o('Off')} aria-label="عرض الغير متواجدين"><b>${list.length-on}</b><small>Off</small></button><button class="stat${c('all')}" ${o('all')} aria-label="عرض الكل"><b>${list.length}</b><small>الإجمالي</small></button>${nb!=null?`<button class="stat br" onclick="openBranches()" aria-label="عرض كل الفروع"><b>${nb}</b><small>الفروع</small></button>`:''}</div>`}
+function stats(list,sc,cur,nb){const on=list.filter(s=>s.status==='On').length;const o=(f)=>`onclick="openList('${f}','${sc||''}')"`;const c=f=>cur===f?' sel':'';return `<div class="stats"><button class="stat on${c('On')}" ${o('On')} aria-label="عرض المتواجدين"><b>${on}</b><small>On</small></button><button class="stat off${c('Off')}" ${o('Off')} aria-label="عرض الغير متواجدين"><b>${list.length-on}</b><small>Off</small></button><button class="stat${c('all')}" ${o('all')} aria-label="عرض الكل"><b>${list.length}</b><small>الإجمالي</small></button>${nb!=null?`<button class="stat cvs" onclick="cvGo()" aria-label="التغطية"><b>${new Set(covList().filter(c=>{const m=D.staff.find(x=>x.id===c.staffId);return m&&m.status==='On'}).map(c=>c.staffId)).size}</b><small>تغطية</small></button>`:''}${nb!=null?`<button class="stat br" onclick="openBranches()" aria-label="عرض كل الفروع"><b>${nb}</b><small>الفروع</small></button>`:''}</div>`}
 let lf='all',lsc='',lret={view:'home',branch:null};
 let A=[],area=null,hv='br',fromArea=false,PH={},PHt=null;
 const areaBr=a=>D.branches.filter(b=>b.areaId===a.id);
@@ -264,8 +264,9 @@ function cvDraft(d){const stf=D.staff.slice().sort((a,b)=>a.name.localeCompare(b
  <label>الفرع اللي هيغطيه</label>${cvPick(d,'cov',D.branches,brName,x=>x.name+' '+x.code)}
  <label>الشيفت</label><div class="cvh">${SHIFTS.map(x=>`<button class="${d.shift===x?'a':''}" onclick="cvShift(${d.k},'${x}')">${x}</button>`).join('')}</div>
  <button class="btn" id="cvb${d.k}" onclick="cvSave(${d.k})" style="margin-top:14px">حفظ</button></div>`}
+function cvGo(){const go=()=>{const e=document.getElementById('covsec');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})};if(!document.getElementById('covsec')){if(typeof q!=='undefined'&&q){q=''};hv='br';render();setTimeout(go,60)}else go()}
 function covSection(){const L=covList();
- let h='<div class="sec">تغطية</div>';
+ let h='<div class="sec" id="covsec">تغطية</div>';
  if(canCov())h+=`<button class="btn sec2" style="margin:0 0 12px" onclick="cvAdd()">${IC.plus} إضافة تغطية</button>`;
  h+=cvD.map(cvDraft).join('');
  if(!L.length&&!cvD.length)h+=`<div class="empty">${IC.people}<div>مفيش حد بيغطي النهارده</div></div>`;
