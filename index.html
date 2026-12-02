@@ -61,7 +61,7 @@ main{max-width:640px;margin:auto;padding:14px 14px 8px}
 .row{background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 2px #0f172a0d;border-inline-start:5px solid var(--line);min-height:68px}
 .row.On{border-inline-start-color:var(--on);background:linear-gradient(90deg,#fff,#f6fcf8)}
 .row.Off{border-inline-start-color:var(--off);background:linear-gradient(90deg,#fff,#fef7f7)}
-.row.cov{border-inline-start-color:#eab308;background:#fef3b0;box-shadow:0 0 0 1.5px #facc15}.row.cov .av{background:#fde047;color:#713f12}
+.row.cov{border-inline-start-color:#eab308;background:#fef3b0;box-shadow:0 0 0 1.5px #facc15}.cvl{display:block;font-size:11px;font-weight:700;color:#713f12;line-height:1.3}.row.cov .av{background:#fde047;color:#713f12}
 .cvc{background:var(--card);border-radius:10px;padding:6px 10px;margin-bottom:5px;box-shadow:0 1px 2px #0f172a0d;border-inline-start:4px solid #eab308}
 .cvc .t{display:flex;align-items:center;gap:10px}.cvc .t .n{flex:1;min-width:0}.cvc .t b{display:block;font-size:13px;font-weight:600;line-height:1.3}.cvc .t small{color:var(--mut);font-size:11.5px;line-height:1.3}.cvc .cvx{min-width:28px;min-height:28px;font-size:15px}
 .cvc .sh{background:#fef3c7;color:#854d0e;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;flex:none}
@@ -285,7 +285,7 @@ async function cvDelGo(id){const bt=$('#cvdb');if(bt)bt.disabled=true;const r=aw
 function staffRow(s,showBranch,del){const b=D.branches.find(x=>x.id===s.branchId)||{};const me=iAm();
  const sw=canSt(s)?`<button class="sw sm ${s.status}" role="switch" aria-checked="${s.status==='On'}" aria-label="تغيير حالة ${esc(s.name)}" onclick="tog('${s.id}','${s.status}',this)"><em>${s.status}</em><span></span></button>`:`<span class="pill ${s.status}">${s.status}</span>`;
  const call=s.phone?`<a class="call" href="tel:${esc(s.phone)}" aria-label="اتصال بـ${esc(s.name)}">${IC.phone}</a>`:'';
- const head=`<div class="av">${esc(ini(s.name))}</div><div class="n"><b>${esc(s.name)}</b>${showBranch?`<small style="direction:rtl">${esc(b.name)} · </small>`:''}<small>${esc(s.phone||'')}</small></div>${sw}`;
+ const head=`<div class="av">${esc(ini(s.name))}</div><div class="n"><b>${esc(s.name)}</b>${covList().filter(c=>c.staffId===s.id).map(c=>`<small class="cvl">تغطية: ${esc(brName(c.coverId))} - ${esc(c.shift)}</small>`).join('')}${showBranch?`<small style="direction:rtl">${esc(b.name)} · </small>`:''}<small>${esc(s.phone||'')}</small></div>${sw}`;
  if(!del)return `<div class="row ${s.status}${covOf(s.id)}">${head}${call}</div>`;
  return `<div class="row ${s.status}${covOf(s.id)} cmp">${head}${call}<button class="ic" onclick="askEdit('${s.id}')" aria-label="تعديل بيانات ${esc(s.name)}">${IC.pen}</button>${me&&me.id===s.id?'':`<button class="ic dl" onclick="askDel('${s.id}')" aria-label="حذف ${esc(s.name)}">${IC.trash}</button>`}</div>`}
 function render(soft){
