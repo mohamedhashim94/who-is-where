@@ -70,7 +70,7 @@ main{max-width:640px;margin:auto;padding:14px 14px 8px}
 .cvs{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-weight:600}
 .cvs button,.cvx{border:0;background:transparent;color:var(--mut);font-size:18px;cursor:pointer;min-width:36px;min-height:36px}
 .cvo button{display:block;width:100%;text-align:start;border:0;background:#fff;border-bottom:1px solid var(--line);padding:11px 12px;font-size:15px;font-family:inherit;cursor:pointer}.cvo{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:4px}
-.cvh{display:flex;gap:8px}.cvh button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}.cvh button.a{background:#fef3c7;border-color:#eab308;color:#854d0e}
+.cvh{display:flex;gap:8px}.cvh button{direction:ltr;flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}.cvh button.a{background:#fef3c7;border-color:#eab308;color:#854d0e}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;font-size:16px}
 .On .av{background:var(--on-bg);color:var(--on-ink)}.Off .av{background:var(--off-bg);color:var(--off-ink)}
 .row .n{flex:1;min-width:0}.row .n b{display:block;font-weight:600;font-size:15.5px;line-height:1.3}
@@ -249,10 +249,10 @@ function openList(f,sc){if(view!=='list')lret={view,branch};lf=f;lsc=sc||'';view
 function goBack(){if(view==='list'){if(lret.view==='area')go('area');else go(lret.view,lret.branch)}else if(view==='branch'&&fromArea&&area){go('area')}else{fromArea=false;go('home')}}
 const canSt=s=>isAdmin()||(iAm()&&iAm().branchId===s.branchId);
 /* ===== تغطية ===== */
-const SHIFTS=['صباحي','مسائي','ليلي'];let cvD=[],cvK=0;
+const SHIFTS=['Morning','Between','After'];let cvD=[],cvK=0;
 const covList=()=>(D&&D.coverage)||[];
 const covOf=id=>covList().some(c=>c.staffId===id)?' cov':'';
-const canCov=()=>D&&(D.me.role==='admin'||D.me.role==='manager');
+const canCov=()=>!!D;
 const brName=id=>(D.branches.find(b=>b.id===id)||{}).name||'';
 function cvPick(d,f,list,fmtf,fn){if(d[f])return `<div class="cvs"><span>${esc(fmtf(d[f]))}</span><button class="cvx" aria-label="مسح" onclick="cvClr(${d.k},'${f}')">✕</button></div>`;
  const qq=(d['q'+f]||'').trim().toLowerCase();const res=qq?list.filter(x=>fn(x).toLowerCase().includes(qq)).slice(0,6):[];
@@ -269,10 +269,10 @@ function covSection(){const L=covList();
  if(canCov())h+=`<button class="btn sec2" style="margin:0 0 12px" onclick="cvAdd()">${IC.plus} إضافة تغطية</button>`;
  h+=cvD.map(cvDraft).join('');
  if(!L.length&&!cvD.length)h+=`<div class="empty">${IC.people}<div>مفيش حد بيغطي النهارده</div></div>`;
- h+=L.map(c=>{const s=D.staff.find(x=>x.id===c.staffId)||{name:'؟'};return `<div class="cvc"><div class="t"><div class="n"><b>${esc(s.name)}</b><small>${esc(brName(c.homeId))} ← ${esc(brName(c.coverId))}</small></div><span class="sh">${esc(c.shift)}</span>${canCov()?`<button class="cvx" aria-label="حذف التغطية" onclick="cvDel('${c.id}')">✕</button>`:''}</div></div>`}).join('');
+ h+=L.map(c=>{const s=D.staff.find(x=>x.id===c.staffId)||{name:'؟'};return `<div class="cvc"><div class="t"><div class="n"><b>${esc(s.name)}</b><small>${esc(brName(c.homeId))} ← ${esc(brName(c.coverId))}</small></div><span class="sh" style="direction:ltr">${esc(c.shift)}</span>${canCov()?`<button class="cvx" aria-label="حذف التغطية" onclick="cvDel('${c.id}')">✕</button>`:''}</div></div>`}).join('');
  return h}
 const cvG=k=>cvD.find(x=>x.k===k);
-function cvAdd(){cvD.push({k:++cvK,emp:'',home:'',cov:'',shift:'',qemp:'',qhome:'',qcov:''});render()}
+function cvAdd(){const m=iAm();cvD.push({k:++cvK,emp:m?m.id:'',home:m?m.branchId:'',cov:'',shift:'',qemp:'',qhome:'',qcov:''});render()}
 function cvCancel(k){cvD=cvD.filter(x=>x.k!==k);render()}
 function cvQ(k,f,v){const d=cvG(k);if(d){d['q'+f]=v;render()}}
 function cvSet(k,f,id){const d=cvG(k);if(!d)return;d[f]=id;if(f==='emp'){const s=D.staff.find(x=>x.id===id);if(s&&!d.home)d.home=s.branchId}render()}
