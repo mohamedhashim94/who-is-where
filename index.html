@@ -260,7 +260,7 @@ function cvPick(d,f,list,fmtf,fn){if(d[f])return `<div class="cvs"><span>${esc(f
 function cvDraft(d){const stf=D.staff.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar'));
  return `<div class="cvd"><div style="display:flex;justify-content:space-between;align-items:center"><b>تغطية جديدة</b><button class="cvx" aria-label="إلغاء" onclick="cvCancel(${d.k})">✕</button></div>
  <label>اسم الموظف</label>${cvPick(d,'emp',stf,id=>{const s=D.staff.find(x=>x.id===id)||{};return s.name+' · '+brName(s.branchId)},x=>x.name+' '+(x.phone||''))}
- <label>فرعه الأصلي</label>${cvPick(d,'home',D.branches,brName,x=>x.name+' '+x.code)}
+ <label>الفرع الأساسي</label>${cvPick(d,'home',D.branches,brName,x=>x.name+' '+x.code)}
  <label>الفرع اللي هيغطيه</label>${cvPick(d,'cov',D.branches,brName,x=>x.name+' '+x.code)}
  <label>الشيفت</label><div class="cvh">${SHIFTS.map(x=>`<button class="${d.shift===x?'a':''}" onclick="cvShift(${d.k},'${x}')">${x}</button>`).join('')}</div>
  <button class="btn" id="cvb${d.k}" onclick="cvSave(${d.k})" style="margin-top:14px">حفظ</button></div>`}
@@ -272,7 +272,7 @@ function covSection(){const L=covList();
  h+=L.map(c=>{const s=D.staff.find(x=>x.id===c.staffId)||{name:'؟'};return `<div class="cvc"><div class="t"><div class="n"><b>${esc(s.name)}</b><small>${esc(brName(c.homeId))} ← ${esc(brName(c.coverId))}</small></div><span class="sh" style="direction:ltr">${esc(c.shift)}</span>${canCov()?`<button class="cvx" aria-label="حذف التغطية" onclick="cvDel('${c.id}')">✕</button>`:''}</div></div>`}).join('');
  return h}
 const cvG=k=>cvD.find(x=>x.k===k);
-function cvAdd(){const m=iAm();cvD.push({k:++cvK,emp:m?m.id:'',home:m?m.branchId:'',cov:'',shift:'',qemp:'',qhome:'',qcov:''});render()}
+function cvAdd(){cvD.push({k:++cvK,emp:'',home:'',cov:'',shift:'',qemp:'',qhome:'',qcov:''});render()}
 function cvCancel(k){cvD=cvD.filter(x=>x.k!==k);render()}
 function cvQ(k,f,v){const d=cvG(k);if(d){d['q'+f]=v;render()}}
 function cvSet(k,f,id){const d=cvG(k);if(!d)return;d[f]=id;if(f==='emp'){const s=D.staff.find(x=>x.id===id);if(s&&!d.home)d.home=s.branchId}render()}
