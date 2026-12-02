@@ -285,7 +285,7 @@ async function cvDelGo(id){const bt=$('#cvdb');if(bt)bt.disabled=true;const r=aw
 function staffRow(s,showBranch,del){const b=D.branches.find(x=>x.id===s.branchId)||{};const me=iAm();
  const sw=canSt(s)?`<button class="sw sm ${s.status}" role="switch" aria-checked="${s.status==='On'}" aria-label="تغيير حالة ${esc(s.name)}" onclick="tog('${s.id}','${s.status}',this)"><em>${s.status}</em><span></span></button>`:`<span class="pill ${s.status}">${s.status}</span>`;
  const call=s.phone?`<a class="call" href="tel:${esc(s.phone)}" aria-label="اتصال بـ${esc(s.name)}">${IC.phone}</a>`:'';
- const head=`<div class="av">${esc(ini(s.name))}</div><div class="n"><b>${esc(s.name)}</b>${covList().filter(c=>c.staffId===s.id).map(c=>`<small class="cvl">تغطية: ${esc(brName(c.coverId))} - ${esc(c.shift)}</small>`).join('')}${showBranch?`<small style="direction:rtl">${esc(b.name)} · </small>`:''}<small>${esc(s.phone||'')}</small></div>${sw}`;
+ const head=`<div class="av">${esc(ini(s.name))}</div><div class="n"><b>${esc(s.name)}</b>${covList().filter(c=>c.staffId===s.id).map(c=>`<small class="cvl" dir="rtl">تغطية: <bdi>${esc(brName(c.coverId))}</bdi> - <bdi>${esc(c.shift)}</bdi></small>`).join('')}${showBranch?`<small style="direction:rtl">${esc(b.name)} · </small>`:''}<small>${esc(s.phone||'')}</small></div>${sw}`;
  if(!del)return `<div class="row ${s.status}${covOf(s.id)}">${head}${call}</div>`;
  return `<div class="row ${s.status}${covOf(s.id)} cmp">${head}${call}<button class="ic" onclick="askEdit('${s.id}')" aria-label="تعديل بيانات ${esc(s.name)}">${IC.pen}</button>${me&&me.id===s.id?'':`<button class="ic dl" onclick="askDel('${s.id}')" aria-label="حذف ${esc(s.name)}">${IC.trash}</button>`}</div>`}
 function render(soft){
