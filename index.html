@@ -257,9 +257,27 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 const HOMEIC='<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#0b2545"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 76V44l26-17 26 17v32"/><path d="M42 76V58h16v18"/></g><circle cx="76" cy="26" r="9" fill="#16a34a"/></svg>';
 function openBranches(){const num=c=>{const m=String(c||'').match(/\d+/);return m?parseInt(m[0],10):1e9};const L=D.branches.slice().sort((a,b)=>num(a.code)-num(b.code)||String(a.code).localeCompare(String(b.code)));const me=iAm();
 modal(`<div class="bh"><h3>كل الفروع (${L.length})</h3><button class="btn sec2" style="width:auto;padding:0 16px;height:40px;margin:0" onclick="closeM()">إغلاق</button></div><div class="bl">${L.map(b=>`<button class="bi${me&&me.branchId===b.id?' mine':''}" onclick="closeM();go('branch','${b.id}')">${HOMEIC}<b>${esc(b.name)}</b><span class="chip">${esc(b.code)}</span></button>`).join('')||'<div class="empty">مفيش فروع لسه</div>'}</div>`)}
-function modal(html){$('#ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeM()"><div class="sheet">${html}</div></div>`}
-function closeM(){$('#ov').innerHTML=''}
-function logout(silent){pend=null;savePend();tab='br';if(token&&!silent)api('logout');token=null;localStorage.removeItem('wiw.tok');if(poll)clearInterval(poll);D=null;view='home';mode='login';closeM();render();tabsUI()}
+
+/* ===== history / back button ===== */
+let trap=false,skip=0;
+const modalOpen=()=>{const o=document.getElementById('ov');return !!(o&&o.querySelector('.sheet'))};
+const needTrap=()=>modalOpen()||(typeof token!=='undefined'&&!!token&&view!=='home');
+function syncTrap(){try{
+ if(skip>0)return;
+ if(needTrap()&&!trap){history.pushState({wiw:1},'');trap=true}
+ else if(!needTrap()&&trap){trap=false;skip++;history.back()}
+}catch(e){}}
+window.addEventListener('popstate',()=>{
+ if(skip>0){skip--;return}
+ trap=false;
+ if(modalOpen()){closeM(true)}
+ else if(typeof token!=='undefined'&&token&&view!=='home'){goBack(true)}
+ else return;
+ setTimeout(syncTrap,0);
+});
+function modal(html){$('#ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeM()"><div class="sheet">${html}</div></div>`;syncTrap()}
+function closeM(silent){$('#ov').innerHTML='';if(!silent)syncTrap()}
+function logout(silent){pend=null;savePend();tab='br';if(token&&!silent)api('logout');token=null;localStorage.removeItem('wiw.tok');if(poll)clearInterval(poll);D=null;view='home';mode='login';trap=false;skip=0;closeM(true);try{history.replaceState({wiw:0},'')}catch(e){};render();tabsUI()}
 async function load(){const r=await api('data');if(r.ok){D=r.j;D.branches.sort((a,b)=>String(a.code).localeCompare(String(b.code),'en',{numeric:true,sensitivity:'base'})||String(a.name).localeCompare(String(b.name),'ar'));bad=false;A=D.areas||[];if(PHt!==token){PHt=token;rpc('app_area_photos',{p_token:token}).then(x=>{PH=x.ok&&x.j&&typeof x.j==='object'?x.j:{};render()})}afterLoad();render()}else if(r.net){bad=true;render(true)}}
 let lastV=null,lastFull=0;
 async function tick(){const r=await rpc('app_ver',{p_token:token});const v=r.ok&&r.j&&r.j.v;if(v&&v===lastV&&Date.now()-lastFull<300000)return;await load();if(!bad&&v){lastV=v;lastFull=Date.now()}else lastV=null}
@@ -274,7 +292,7 @@ const cntOf=id=>{const st=D.staff.filter(s=>s.branchId===id);const on=st.filter(
 function themeIcon(){const d=document.documentElement.getAttribute('data-theme')==='dark';return d?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'}
 function toggleTheme(){const r=document.documentElement,d=r.getAttribute('data-theme')==='dark';if(d)r.removeAttribute('data-theme');else r.setAttribute('data-theme','dark');try{localStorage.setItem('wiw.theme',d?'light':'dark')}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0b2545':'#0f1d36';document.querySelectorAll('.ib.th').forEach(b=>b.innerHTML=themeIcon())}
 function header(title,sub,back){$('#hb').innerHTML=(back?`<button class="ib" aria-label="رجوع" onclick="goBack()">${IC.back}</button>`:`<span class="logo" style="width:40px;height:40px;border-radius:12px;margin:0;background:#ffffff1f;display:grid;place-items:center">${IC.logo.replace('width="40" height="40"','width="24" height="24"')}</span>`)+`<h1><span class="ttl">${esc(title)}</span>${sub?`<small>${sub}</small>`:''}</h1>`+`<button class="ib th" aria-label="تبديل الوضع" onclick="toggleTheme()">${themeIcon()}</button>`+(token?`${isAdmin()&&view!=='admin'?`<button class="ib" aria-label="الإدارة" onclick="go('admin')">${IC.gear}</button>`:''}<button class="ib" aria-label="خروج" onclick="logout()">${IC.out}</button>`:'')}
-function go(v,b){if(v==='home')fromArea=false;view=v;if(b)branch=b;q='';$('#app').innerHTML='';window.scrollTo(0,0);render()}
+function go(v,b){if(v==='home')fromArea=false;view=v;if(b)branch=b;q='';$('#app').innerHTML='';window.scrollTo(0,0);render();syncTrap()}
 function loginView(){header('مين في فرع ...؟؟','');
  $('#app').innerHTML=`<div class="brand"><div class="logo">${IC.logo}</div><h2>مين في فرع ...؟؟</h2><p>اعرف مين متواجد في كل فرع لحظة بلحظة</p></div>
  <div class="card">${mode==='mgr'?`<div class="tabs"><button class="${msub==='login'?'a':''}" onclick="msub='login';render()">دخول</button><button class="${msub==='act'?'a':''}" onclick="msub='act';render()">أول مرة؟ سجّل</button></div>`:`<div class="tabs"><button class="${mode==='login'?'a':''}" onclick="mode='login';render()">دخول</button><button class="${mode==='act'?'a':''}" onclick="mode='act';render()">أول مرة؟ فعّل حسابك</button></div>`}
@@ -292,7 +310,7 @@ async function doLogin(e){e.preventDefault();const b=$('#go');const phone=$('#ph
  b.disabled=true;b.textContent='لحظة...';
  if(mode==='act'){const r=await api('activate',{phone,pin,code:($('#cc')||{}).value,name:($('#nm')||{}).value});if(!r.ok){$('#er').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;b.disabled=false;b.textContent='تفعيل الحساب';return}toast('اتفعّل الحساب')}
  const r=mode==='mgr'?await api(msub==='act'?'mgract':'manager',{name:($('#nm')||{}).value,code:($('#cc')||{}).value,phone,pin}):await api('login',{phone,pin});if(!r.ok){$('#er').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;b.disabled=false;b.textContent='دخول';return}
- token=r.j.token;localStorage.setItem('wiw.tok',token);view='home';D=null;render();await load();live()}
+ token=r.j.token;localStorage.setItem('wiw.tok',token);view='home';D=null;trap=false;skip=0;try{history.replaceState({wiw:0},'')}catch(e){};render();await load();live()}
 function skel(){return '<div class="sk" style="height:84px"></div><div class="grid mt"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>'}
 function meCard(){if(D&&D.me.role==='manager')return `<div class="me"><div class="t"><b>مرحبا بك ${esc(D.me.name||'مدير المنطقة')}</b><small>وضع المشاهدة فقط</small></div></div>`;if(D&&D.me.role==='admin')return `<div class="me"><div class="t"><b>مرحبا بك القائد الأعظم 👑</b></div></div>`;const m=iAm();if(!m)return '';return `<div class="me"><div class="t"><b>${esc(m.name)}</b><small>حالتي دلوقتي: ${m.status==='On'?'متواجد':'مش متواجد'}</small></div><button class="sw ${m.status}" aria-label="تغيير حالتي" onclick="tog('${m.id}','${m.status}',this)"><em>${m.status}</em><span></span></button></div>${view==='home'?`<button class="btn sec2 myb" onclick="go('branch','${m.branchId}')">${IC.people} فريق فرعي: ${esc((D.branches.find(x=>x.id===m.branchId)||{}).name||'')}</button>`:''}`}
 function stats(list,sc,cur,nb){const on=list.filter(s=>s.status==='On').length;const o=(f)=>`onclick="openList('${f}','${sc||''}')"`;const c=f=>cur===f?' sel':'';return `<div class="stats">${nb!=null?`<button class="stat br" onclick="openBranches()" aria-label="عرض كل الفروع"><b>${nb}</b><small>الفروع</small></button>`:''}<button class="stat${c('all')}" ${o('all')} aria-label="عرض الكل"><b>${list.length}</b><small>الإجمالي</small></button>${nb!=null?`<button class="stat cvn${c('cov')}" ${o('cov')} aria-label="التغطية"><b>${D.staff.filter(s=>covList().some(c=>c.staffId===s.id)).length}</b><small>تغطية</small></button>`:''}<button class="stat off${c('Off')}" ${o('Off')} aria-label="عرض الغير متواجدين"><b>${list.length-on}</b><small>Off</small></button><button class="stat on${c('On')}" ${o('On')} aria-label="عرض المتواجدين"><b>${on}</b><small>On</small></button></div>`}
@@ -301,8 +319,8 @@ let A=[],area=null,hv='br',fromArea=false,PH={},PHt=null;
 const areaBr=a=>D.branches.filter(b=>b.areaId===a.id);
 const areaCnt=a=>{const ids=areaBr(a).map(b=>b.id);const st=D.staff.filter(s=>ids.includes(s.branchId));const on=st.filter(s=>s.status==='On').length;return {nb:ids.length,n:st.length,on,off:st.length-on,st}};
 const openArea=id=>{area=id;fromArea=true;go('area')};
-function openList(f,sc){if(view!=='list')lret={view,branch};lf=f;lsc=sc||'';view='list';q='';$('#app').innerHTML='';window.scrollTo(0,0);render()}
-function goBack(){if(view==='list'){if(lret.view==='area')go('area');else go(lret.view,lret.branch)}else if(view==='branch'&&fromArea&&area){go('area')}else{fromArea=false;go('home')}}
+function openList(f,sc){if(view!=='list')lret={view,branch};lf=f;lsc=sc||'';view='list';q='';$('#app').innerHTML='';window.scrollTo(0,0);render();syncTrap()}
+function goBack(soft){if(view==='list'){if(lret.view==='area')go('area');else go(lret.view,lret.branch)}else if(view==='branch'&&fromArea&&area){go('area')}else{fromArea=false;go('home')}if(soft)syncTrap()}
 const canSt=s=>isAdmin()||(iAm()&&iAm().branchId===s.branchId);
 /* ===== تغطية ===== */
 const SHIFTS=['Morning','Between','After'];let cvD=[],cvK=0;
