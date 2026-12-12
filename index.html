@@ -277,7 +277,7 @@ const api=async(p,b={})=>{let r;
  else if(p==='tree')r=await rpc('app_admin_tree',{p_token:token});
  else if(p==='addmgr')r=await rpc('app_add_area_manager',{p_token:token,p_name:b.name,p_phone:b.phone,p_code:b.code||null});
  else if(p==='editmgr')r=await rpc('app_edit_manager',{p_token:token,p_id:b.id,p_name:b.name,p_phone:b.phone});
- else if(p==='delmgr')r=await rpc('app_del_area_manager_safe',{p_token:token,p_id:b.id});
+ else if(p==='delmgr')r=await rpc('app_del_manager_safe',{p_token:token,p_id:b.id});
  else if(p==='delbranchsafe')r=await rpc('app_del_branch_safe',{p_token:token,p_id:b.id});
  else if(p==='addbrarea')r=await rpc('app_add_branch_in_area',{p_token:token,p_name:b.name,p_code:b.code||null,p_area_id:b.area});
  else if(p==='restore')r=await rpc('app_restore_backup',{p_token:token,p_id:b.id});
@@ -522,7 +522,7 @@ function areaAdmin(){
  return `<div class="sec">مديرين المناطق</div><div class="card"><div id="arl">${rows}</div>
  <label for="an2">اسم مدير المنطقة</label><input class="f" id="an2" autocomplete="off" placeholder="اسم المدير">
  <label for="ap2">رقم الموبايل</label><input class="f ltr" id="ap2" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
- <label for="ac2">كود المدير (اختياري)</label><input class="f ltr" id="ac2" autocapitalize="characters" placeholder="يتولد تلقائي لو سبته فاضي">
+ <label for="ac2">كود المدير</label><select class="f ltr" id="ac2">${(TREE&&TREE.codes||[]).map(c=>`<option value="${c.code}">${esc(c.code)}${c.label?' · '+esc(c.label):''}</option>`).join('')||'<option value="">مفيش أكواد متاحة</option>'}</select>
  <div class="hint">مفيش PIN هنا. المدير أول دخول بيحط الـPIN بتاعه بنفسه.</div><div id="am2"></div>
  <button class="btn sec2" onclick="addArea()">إضافة مدير منطقة</button></div>
  <div class="sec">النسخ المحذوفة</div><div class="card"><div id="bkl">${TREE?bkRows():'<div class="sk" style="height:40px"></div>'}</div></div>`}
@@ -532,14 +532,14 @@ function areaRows(){const A=(TREE.areas||[]),L=(TREE.looseManagers||[]);const ro
  return out.length?out.join(''):'<div class="empty" style="padding:10px">مفيش مديرين لسه</div>'}
 function bkRows(){const b=TREE.backups||[];if(!b.length)return '<div class="empty" style="padding:10px">مفيش حذف لسه</div>';
  return b.map(x=>`<div class="arow"><b>${esc(x.label||'')}<small>${esc(x.kind||'')} · ${fmt(x.at)}</small></b><span class="pill ${x.restored?'on':'no'}">${x.restored?'اترجعت':'متاحة'}</span>${x.restored?'':`<button class="sm" onclick="doRestore(${x.id})">رجّع</button>`}</div>`).join('')}
-async function loadTree(){const r=await api('tree');if(!r.ok)return;TREE=r.j;const e=$('#arl');if(e)e.innerHTML=areaRows();const k=$('#bkl');if(k)k.innerHTML=bkRows()}
+async function loadTree(){const r=await api('tree');if(!r.ok)return;TREE=r.j;const e=$('#arl');if(e)e.innerHTML=areaRows();const k=$('#bkl');if(k)k.innerHTML=bkRows();const sc=$('#ac2');if(sc)sc.innerHTML=(TREE.codes||[]).map(c=>`<option value="${c.code}">${esc(c.code)}${c.label?' · '+esc(c.label):''}</option>`).join('')||'<option value="">مفيش أكواد متاحة</option>'}
 function findMgr(id){if(!TREE)return null;const A=(TREE.areas||[]).concat(TREE.looseManagers||[]);return A.find(x=>x.managerId===id)||null}
 function askMgrEdit(id){const a=findMgr(id);if(!a)return;modal(`<h3>تعديل مدير المنطقة</h3><label for="mn">الاسم</label><input class="f" id="mn" value="${esc(a.name)}"><label for="mp">رقم الموبايل</label><input class="f ltr" id="mp" type="tel" inputmode="tel" value="${esc(a.phone||'')}"><div id="mm"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" onclick="doMgrEdit('${id}')">حفظ</button></div>`)}
 async function doMgrEdit(id){const r=await api('editmgr',{id,name:$('#mn').value,phone:$('#mp').value});if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail){$('#mm').innerHTML=`<div class="msg err">${esc(r.j.fail)}</div>`;return}closeM();toast('اتحفظ');TREE=null;await load();await loadTree()}
 function askMgrDel(id){const a=findMgr(id);if(!a)return;modal(`<h3>حذف ${esc(a.name)}؟</h3><p style="margin:6px 0 0">هيتشال حساب المدير، وفروعه هتفضل موجودة بس من غير مدير. هتاخد نسخة احتياطية وتقدر ترجّعها.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" onclick="doMgrDel('${id}')">حذف المدير</button></div>`)}
 async function doMgrDel(id){const r=await api('delmgr',{id});if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail)return toast(r.j.fail);closeM();toast('اتحذف المدير، النسخة محفوظة');TREE=null;await load();await loadTree()}
 async function doRestore(id){const r=await api('restore',{id});if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail)return toast(r.j.fail);toast('اترجع');TREE=null;await load();await loadTree()}
-async function addArea(){const n=$('#an2').value,p=$('#ap2').value,c=($('#ac2')||{}).value||null;const r=await api('addmgr',{name:n,phone:p,code:c});if(!r.ok){$('#am2').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;return}if(r.j&&r.j.fail){$('#am2').innerHTML=`<div class="msg err">${esc(r.j.fail)}</div>`;return}toast('اتضاف المدير');TREE=null;await load();await loadTree()}
+async function addArea(){const n=$('#an2').value,p=$('#ap2').value,c=($('#ac2')||{}).value||null;if(!c){$('#am2').innerHTML='<div class="msg err">مفيش كود مدير متاح، لازم كود من manager_codes</div>';return}const r=await api('addmgr',{name:n,phone:p,code:c});if(!r.ok){$('#am2').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;return}if(r.j&&r.j.fail){$('#am2').innerHTML=`<div class="msg err">${esc(r.j.fail)}</div>`;return}toast('اتضاف المدير');TREE=null;await load();await loadTree()}
 function askAreaRen(id){const a=D.areas.find(x=>x.id===id);modal(`<h3>تغيير الاسم</h3><input class="f" id="arn" value="${esc(a.name)}"><div id="arm"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" onclick="doAreaRen('${id}')">حفظ</button></div>`)}
 async function doAreaRen(id){const r=await api('renarea',{id,name:$('#arn').value});if(!r.ok){$('#arm').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;return}closeM();await load();rerenderAdmin()}
 function askAreaDel(id){const a=D.areas.find(x=>x.id===id);modal(`<h3>حذف ${esc(a.name)}؟</h3><p style="margin:6px 0 0">الفروع هتفضل زي ما هي، بس من غير مدير منطقة.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" onclick="doAreaDel('${id}')">حذف</button></div>`)}
