@@ -312,7 +312,7 @@ async function load(){const r=await api('data');if(r.ok){D=r.j;D.branches.sort((
 let lastV=null;
 async function tick(){const r=await rpc('app_ver',{p_token:token});const v=r.ok&&r.j&&r.j.v;if(v&&v===lastV)return;await load();lastV=(!bad&&v)?v:null}
 function live(){lastV=null;if(poll)clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&token&&!busy&&!$('#ov').innerHTML){tick();if(view==='admin'&&isAdmin())showLog()}},2000)}
-let accT=null;function accLive(){if(accT)clearInterval(accT);accT=setInterval(()=>{if(!document.hidden&&token&&view==='admin'&&isAdmin()&&!$('#ov').innerHTML)loadAcc()},30000)}
+let accT=null;function accLive(){if(accT)clearInterval(accT);accT=setInterval(()=>{if(!document.hidden&&token&&view==='admin'&&isAdmin()&&!$('#ov').innerHTML)loadAcc()},60000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
 const iAm=()=>D&&D.me.role==='staff'?D.staff.find(s=>s.id===D.me.id):null;
 const isAdmin=()=>D&&D.me.role==='admin';
