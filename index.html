@@ -136,6 +136,9 @@ textarea.f{height:150px;padding:12px;direction:ltr;text-align:left;font-size:16p
 .acb{display:flex;gap:8px;margin:0 0 10px;direction:rtl}
 .ac{border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700}
 .ac.ok{background:var(--on-bg);color:var(--on-ink)}.ac.no{background:var(--off-bg);color:var(--off-ink)}.ac.tot{background:#e8eef9;color:var(--navy2)}
+.ac{border:0;font-family:inherit;cursor:pointer}
+.ac:active{transform:scale(.97)}
+.ac.sel{box-shadow:0 0 0 2px var(--acc,#60a5fa)}
 html[data-theme=dark] .ac.tot{background:#1a2a44;color:#cfe0f7}
 .acc{margin-top:8px}
 .auch{display:flex;align-items:center;gap:8px;margin:18px 4px 8px;flex-wrap:wrap}
@@ -455,20 +458,22 @@ async function editS(id){const bt=$('#eb');bt.disabled=true;const r=await api('e
 function askDel(id){const s=D.staff.find(x=>x.id===id);modal(`<h3>حذف موظف</h3><p style="margin:6px 0 0">هتحذف <b>${esc(s.name)}</b> من الفرع. التغيير بيتسجل والأدمن يقدر يتراجع عنه.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="db" onclick="delS('${id}')">حذف</button></div>`)}
 async function delS(id){const bt=$('#db');bt.disabled=true;const r=await api('delstaff',{id});closeM();if(!r.ok)toast(r.j.error);else toast('اتحذف الموظف');await load()}
 function logRow(c){return `<div class="lg"><div class="n"><b><span class="tag ${c.action==='join'?'add':c.action==='status'?'st':c.action==='addbranch'?'add':c.action==='delbranch'?'del':c.action==='edit'?'ed':c.action==='delete'?'del':c.action}">${c.action==='add'?'إضافة':c.action==='join'?'انضمام ذاتي':c.action==='addbranch'?'فرع جديد':c.action==='delbranch'?'حذف فرع':c.action==='edit'?'تعديل':c.action==='del'||c.action==='delete'?'حذف':'حالة → '+esc(c.status)}</span>${esc(c.name)}</b><small>${c.action==='delbranch'?esc('اتحذف '+(c.n||0)+' موظف مع الفرع')+'<br>':''}${c.action==='edit'?esc((c.old_name||'')+' ('+(c.old_phone||'')+') ← '+c.name+' ('+c.phone+')')+'<br>':''}${esc(c.branch)} · بواسطة ${esc(c.actor)} · ${fmt(c.t)}${c.undone?' · اتراجع عنه':''}</small></div>${c.undone?'':`<button class="sm" onclick="undo(${c.id})">تراجع</button>`}</div>`}
-let AC=null,acBr='';
+let AC=null,acBr='',acSelM='all',acSelS='all';
+function setAcSel(sec,v){if(sec==='m')acSelM=v;else acSelS=v;drawAcc()}
 async function loadAcc(){const r=await api('accounts');if(!$('#acl'))return;if(!r.ok){$('#acl').innerHTML=`<div class="msg err" style="margin:0">${esc(r.j.error)}</div>`;return}AC=(r.j&&!Array.isArray(r.j)&&typeof r.j==='object')?r.j:{mgr:[],staff:[]};drawAcc()}
 function drawAcc(){const el=$('#acl');if(!el)return;const A=AC||{mgr:[],staff:[]};
- const mgr=(A.mgr||[]).slice(),empAll=(A.staff||[]).filter(s=>!acBr||s.branchId===acBr);
  const bi=id=>D.branches.findIndex(b=>b.id===id);
  const byAct=(x,y)=>(x.act===y.act?0:x.act?-1:1)||String(x.name).localeCompare(String(y.name),'ar');
- const mgrS=mgr.sort(byAct),emp=empAll.slice().sort((x,y)=>byAct(x,y)||(bi(x.branchId)-bi(y.branchId)));
- const cnt=l=>`<div class="acb"><span class="ac ok">ONLINE ${l.filter(s=>s.act).length}</span><span class="ac no">OFFLINE ${l.filter(s=>!s.act).length}</span><span class="ac tot">الإجمالي ${l.length}</span></div>`;
+ const mgrAll=(A.mgr||[]).slice(),empBase=(A.staff||[]).filter(s=>!acBr||s.branchId===acBr);
+ const flt=(l,sel)=>sel==='on'?l.filter(s=>s.act):sel==='off'?l.filter(s=>!s.act):l;
+ const mgrS=flt(mgrAll,acSelM).sort(byAct),emp=flt(empBase,acSelS).slice().sort((x,y)=>byAct(x,y)||(bi(x.branchId)-bi(y.branchId)));
+ const cnt=(sec,base,sel)=>`<div class="acb"><button class="ac ok${sel==='on'?' sel':''}" onclick="setAcSel('${sec}','on')" aria-label="اعرض المتاحين بس">ONLINE ${base.filter(s=>s.act).length}</button><button class="ac no${sel==='off'?' sel':''}" onclick="setAcSel('${sec}','off')" aria-label="اعرض اللي مش متاحين بس">OFFLINE ${base.filter(s=>!s.act).length}</button><button class="ac tot${sel==='all'?' sel':''}" onclick="setAcSel('${sec}','all')" aria-label="اعرض الكل">الإجمالي ${base.length}</button></div>`;
  const rowE=(s)=>`<div class="arow"><b>${esc(s.name)}${s.phone?`<small class="ph" dir="ltr">${esc(s.phone)}</small>`:''}<small>${esc(brName(s.branchId)||'')}</small></b><span class="pill ${s.act?'on':'off'}">${s.act?'ONLINE':'OFFLINE'}</span></div>`;
  const rowM=(s)=>`<div class="arow"><b>${esc(s.name)}${s.phone?`<small class="ph" dir="ltr">${esc(s.phone)}</small>`:''}<small>مدير منطقة</small></b><span class="pill ${s.act?'on':(s.has?'off':'no')}">${s.act?'ONLINE':(s.has?'OFFLINE':'مفيش حساب')}</span></div>`;
- el.innerHTML=`<div class="sec" style="margin:2px 2px 6px">مديرين المناطق</div>`+cnt(mgrS)+
-  (mgrS.length?mgrS.map(rowM).join(''):'<div class="empty" style="padding:12px">مفيش مديرين</div>')+
-  `<div class="sec" style="margin:16px 2px 6px">الموظفين</div>`+cnt(emp)+
-  (emp.length?emp.map(rowE).join(''):'<div class="empty" style="padding:12px">مفيش موظفين في الفرع ده</div>')}
+ el.innerHTML=`<div class="sec" style="margin:2px 2px 6px">مديرين المناطق</div>`+cnt('m',mgrAll,acSelM)+
+  (mgrS.length?mgrS.map(rowM).join(''):`<div class="empty" style="padding:12px">${mgrAll.length?'مفيش حد في الفلتر ده':'مفيش مديرين'}</div>`)+
+  `<div class="sec" style="margin:16px 2px 6px">الموظفين</div>`+cnt('s',empBase,acSelS)+
+  (emp.length?emp.map(rowE).join(''):`<div class="empty" style="padding:12px">${empBase.length?'مفيش حد في الفلتر ده':'مفيش موظفين في الفرع ده'}</div>`)}
 let logN=0;
 function askClearLog(){modal(`<h3>مسح سجل التغييرات</h3><p style="margin:6px 0 0">هتمسح سجل «مين في الفرع» كله نهائيًا. مش هيتمسح أي موظف ولا حالة ولا PIN، وسجل شيفتي مش هيتأثر. بعد المسح مش هتقدر تتراجع عن العمليات اللي كانت في السجل.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="clb" onclick="doClearLog()">امسح السجل</button></div>`)}
 async function doClearLog(){const bt=$('#clb');if(bt)bt.disabled=true;const r=await api('clearlog');closeM();if(!r.ok)return toast(r.j.error);toast('اتمسح السجل');const e=$('#lg');if(e){e.dataset.last='';e.innerHTML=''}showLog()}
