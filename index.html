@@ -279,6 +279,9 @@ const api=async(p,b={})=>{let r;
  else if(p==='editmgr')r=await rpc('app_edit_manager',{p_token:token,p_id:b.id,p_name:b.name,p_phone:b.phone});
  else if(p==='delmgr')r=await rpc('app_del_manager_safe',{p_token:token,p_id:b.id});
  else if(p==='setmgrarea')r=await rpc('app_set_area_manager',{p_token:token,p_id:b.id,p_name:b.name,p_phone:b.phone,p_code:b.code});
+ else if(p==='dellog')r=await rpc('app_del_log_row',{p_token:token,p_id:b.id});
+ else if(p==='delbk')r=await rpc('app_del_backup',{p_token:token,p_id:b.id});
+ else if(p==='clearbk')r=await rpc('app_clear_backups',{p_token:token});
  else if(p==='delbranchsafe')r=await rpc('app_del_branch_safe',{p_token:token,p_id:b.id});
  else if(p==='addbrarea')r=await rpc('app_add_branch_in_area',{p_token:token,p_name:b.name,p_code:b.code||null,p_area_id:b.area});
  else if(p==='restore')r=await rpc('app_restore_backup',{p_token:token,p_id:b.id});
@@ -435,7 +438,7 @@ function render(soft){
   header('الإدارة','',true);
   h+=`<div class="auch"><span class="auchip">ACTIVE USER</span><span class="ausub">مين فعّل ومين لسه</span></div><div class="card"><select class="f" onchange="acBr=this.value;drawAcc()" aria-label="فلتر الفرع"><option value="">كل الفروع</option>${D.branches.map(b=>`<option value="${b.id}"${acBr===b.id?' selected':''}>${esc(b.name)}</option>`).join('')}</select><div id="acl" class="acc">${AC?accBody():'<div class="sk" style="height:60px"></div>'}</div></div>`;
   h+=`<div class="sec">سجل اليوم · ${new Date().toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long'})}</div><div class="card" id="lg"><div class="sk" style="height:60px"></div></div>
-  <button class="btn sec2" style="margin:0 0 12px" onclick="askClearLog()">مسح سجل التغييرات</button>
+  <button class="btn sec2" style="margin:0 0 12px" onclick="askClearLog()">مسح الكل</button>
   ${areaAdmin()}<div class="sec">أدوات</div><div class="card"><button class="btn sec2" style="margin-top:0" onclick="exp()">تحميل نسخة احتياطية (ملف)</button>
   <label for="rs">إعادة ضبط PIN موظف</label><input class="f ltr" id="rs" type="tel" placeholder="رقم الموبايل"><div id="rm"></div><button class="btn sec2" onclick="rst()">إعادة ضبط</button></div>`;
  }
@@ -459,7 +462,30 @@ function askEdit(id){const s=D.staff.find(x=>x.id===id);modal(`<h3>تعديل ب
 async function editS(id){const bt=$('#eb');bt.disabled=true;const r=await api('editstaff',{id,name:$('#en').value,phone:$('#ep').value});if(!r.ok){$('#em').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;bt.disabled=false;return}closeM();toast(r.j.same?'مفيش تغيير':'اتحفظ التعديل');await load()}
 function askDel(id){const s=D.staff.find(x=>x.id===id);modal(`<h3>حذف موظف</h3><p style="margin:6px 0 0">هتحذف <b>${esc(s.name)}</b> من الفرع. التغيير بيتسجل والأدمن يقدر يتراجع عنه.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="db" onclick="delS('${id}')">حذف</button></div>`)}
 async function delS(id){const bt=$('#db');bt.disabled=true;const r=await api('delstaff',{id});closeM();if(!r.ok)toast(r.j.error);else toast('اتحذف الموظف');await load()}
-function logRow(c){return `<div class="lg"><div class="n"><b><span class="tag ${c.action==='join'?'add':c.action==='status'?'st':c.action==='addbranch'?'add':c.action==='delbranch'?'del':c.action==='edit'?'ed':c.action==='delete'?'del':c.action}">${c.action==='add'?'إضافة':c.action==='join'?'انضمام ذاتي':c.action==='addbranch'?'فرع جديد':c.action==='delbranch'?'حذف فرع':c.action==='edit'?'تعديل':c.action==='del'||c.action==='delete'?'حذف':'حالة → '+esc(c.status)}</span>${esc(c.name)}</b><small>${c.action==='delbranch'?esc('اتحذف '+(c.n||0)+' موظف مع الفرع')+'<br>':''}${c.action==='edit'?esc((c.old_name||'')+' ('+(c.old_phone||'')+') ← '+c.name+' ('+c.phone+')')+'<br>':''}${esc(c.branch)} · بواسطة ${esc(c.actor)} · ${fmt(c.t)}${c.undone?' · اتراجع عنه':''}</small></div>${c.undone?'':`<button class="sm" onclick="undo(${c.id})">تراجع</button>`}</div>`}
+const BKKIND={area:'منطقة',manager:'مدير',branch:'فرع',actlog:'سجل التغييرات'};
+let __lt=null,__bt=null;
+function logHold(e,id){if(e&&e.touches&&e.touches.length>1)return;logHoldEnd();__lt=setTimeout(()=>{__lt=null;logMenu(e,id)},550)}
+function logHoldEnd(){if(__lt){clearTimeout(__lt);__lt=null}}
+function bkHold(e,id){if(e&&e.touches&&e.touches.length>1)return;bkHoldEnd();__bt=setTimeout(()=>{__bt=null;bkMenu(e,id)},550)}
+function bkHoldEnd(){if(__bt){clearTimeout(__bt);__bt=null}}
+function closePop(id){const m=document.getElementById(id);if(m)m.remove()}
+function popOn(row,mid,html){closePop('lgmenu');closePop('bkmenu');const m=document.createElement('div');m.id=mid;
+ m.style.cssText='position:absolute;inset-inline-end:10px;top:8px;z-index:9;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:4px;box-shadow:0 6px 18px #0002';
+ m.innerHTML=html;row.style.position='relative';row.appendChild(m);
+ setTimeout(()=>document.addEventListener('click',()=>closePop(mid),{once:true}),60)}
+function logMenu(e,id){try{if(e&&e.preventDefault)e.preventDefault();if(e&&e.stopPropagation)e.stopPropagation()}catch(_){}
+ const row=document.querySelector('#lg .lg[data-id="'+id+'"]');if(!row)return false;
+ popOn(row,'lgmenu',`<button class="ab dl" onclick="askDelLog(${id})">مسح</button>`);return false}
+function bkMenu(e,id){try{if(e&&e.preventDefault)e.preventDefault();if(e&&e.stopPropagation)e.stopPropagation()}catch(_){}
+ const row=document.querySelector('#bkl .arow[data-bk="'+id+'"]');if(!row)return false;
+ popOn(row,'bkmenu',`<button class="ab dl" onclick="askDelBk(${id})">مسح</button>`);return false}
+function askDelLog(id){closePop('lgmenu');modal(`<h3>مسح السطر ده؟</h3><p style="margin:6px 0 0">هيتشال من السجل نهائي. باقي السطور مش هتتأثر.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" onclick="doDelLog(${id})">امسح</button></div>`)}
+async function doDelLog(id){const r=await api('dellog',{id});if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail)return toast(r.j.fail);closeM();toast('اتمسح السطر');const row=document.querySelector('#lg .lg[data-id="'+id+'"]');if(row)row.remove();const e=$('#lg');if(e)e.dataset.last=''}
+function askDelBk(id){closePop('bkmenu');modal(`<h3>مسح النسخة دي؟</h3><p style="margin:6px 0 0">الكارت ده هيتشال نهائي من «النسخ المحذوفة»، ومش هتقدر ترجّعه بعد كده. باقي النسخ مش هتتأثر.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" onclick="doDelBk(${id})">امسح</button></div>`)}
+async function doDelBk(id){const r=await api('delbk',{id});if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail)return toast(r.j.fail);closeM();toast('اتمسحت النسخة');TREE=null;await loadTree()}
+function askClearBk(){modal(`<h3>مسح كل النسخ؟</h3><p style="margin:6px 0 0">كل الكروت في «النسخ المحذوفة» هتتشال نهائي، ومش هتقدر ترجّع أي حذف بعد كده.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" onclick="doClearBk()">امسح الكل</button></div>`)}
+async function doClearBk(){const r=await api('clearbk');if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail)return toast(r.j.fail);closeM();toast('اتمسحت كل النسخ');TREE=null;await loadTree()}
+function logRow(c){return `<div class="lg" data-id="${c.id}" oncontextmenu="return logMenu(event,${c.id})" onmousedown="logHold(event,${c.id})" onmouseup="logHoldEnd()" onmouseleave="logHoldEnd()" ontouchstart="logHold(event,${c.id})" ontouchend="logHoldEnd()" ontouchmove="logHoldEnd()"><div class="n"><b><span class="tag ${c.action==='join'?'add':c.action==='status'?'st':c.action==='addbranch'?'add':c.action==='delbranch'?'del':c.action==='edit'?'ed':c.action==='delete'?'del':c.action}">${c.action==='add'?'إضافة':c.action==='join'?'انضمام ذاتي':c.action==='addbranch'?'فرع جديد':c.action==='delbranch'?'حذف فرع':c.action==='edit'?'تعديل':c.action==='del'||c.action==='delete'?'حذف':'حالة → '+esc(c.status)}</span>${esc(c.name)}</b><small>${c.action==='delbranch'?esc('اتحذف '+(c.n||0)+' موظف مع الفرع')+'<br>':''}${c.action==='edit'?esc((c.old_name||'')+' ('+(c.old_phone||'')+') ← '+c.name+' ('+c.phone+')')+'<br>':''}${esc(c.branch)} · بواسطة ${esc(c.actor)} · ${fmt(c.t)}${c.undone?' · اتراجع عنه':''}</small></div>${c.undone?'':`<button class="sm" onclick="undo(${c.id})">تراجع</button>`}</div>`}
 let AC=null,acBr='',acSelM='all',acSelS='all';
 function setAcSel(sec,v){if(sec==='m')acSelM=v;else acSelS=v;drawAcc()}
 async function loadAcc(){const r=await api('accounts');if(!$('#acl'))return;if(!r.ok){$('#acl').innerHTML=`<div class="msg err" style="margin:0">${esc(r.j.error)}</div>`;return}AC=(r.j&&!Array.isArray(r.j)&&typeof r.j==='object')?r.j:{mgr:[],staff:[]};drawAcc()}
@@ -478,7 +504,7 @@ function accBody(){const A=AC||{mgr:[],staff:[]};
   (emp.length?emp.map(rowE).join(''):`<div class="empty" style="padding:12px">${empBase.length?'مفيش حد في الفلتر ده':'مفيش موظفين في الفرع ده'}</div>`)}
 function drawAcc(){const el=$('#acl');if(el)el.innerHTML=accBody()}
 let logN=0;
-function askClearLog(){modal(`<h3>مسح سجل التغييرات</h3><p style="margin:6px 0 0">هتمسح سجل «مين في الفرع» كله نهائيًا. مش هيتمسح أي موظف ولا حالة ولا PIN، وسجل شيفتي مش هيتأثر. بعد المسح مش هتقدر تتراجع عن العمليات اللي كانت في السجل.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="clb" onclick="doClearLog()">امسح السجل</button></div>`)}
+function askClearLog(){modal(`<h3>مسح سجل التغييرات</h3><p style="margin:6px 0 0">هتمسح كل سطور سجل «مين في الفرع» نهائي. مش هيتمسح أي موظف ولا حالة ولا PIN، وسجل شيفتي مش هيتأثر. الخطوة دي مش بترجع. لو عايز تمسح سطر واحد بس، اضغط عليه مطوّل (أو كليك يمين).</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="clb" onclick="doClearLog()">امسح السجل</button></div>`)}
 async function doClearLog(){const bt=$('#clb');if(bt)bt.disabled=true;const r=await api('clearlog');closeM();if(!r.ok)return toast(r.j.error);toast('اتمسح السجل');const e=$('#lg');if(e){e.dataset.last='';e.innerHTML=''}showLog()}
 async function showLog(more){const el=$('#lg');if(!el)return;const last=more&&el.dataset.last;const r=await api('log',{before:last?+last:null});if(!$('#lg'))return;el.dataset.loaded=1;if(!r.ok){el.innerHTML=`<div class="msg err" style="margin:0">${esc(r.j.error)}</div>`;return}
  const rows=r.j.rows||[];const old=$('#lgm');if(old)old.remove();
@@ -532,7 +558,8 @@ function areaRows(){const A=(TREE.areas||[]),L=(TREE.looseManagers||[]);const ro
  const out=A.map(a=>row(a,false)).concat(L.map(a=>row(a,true)));
  return out.length?out.join(''):'<div class="empty" style="padding:10px">مفيش مديرين لسه</div>'}
 function bkRows(){const b=TREE.backups||[];if(!b.length)return '<div class="empty" style="padding:10px">مفيش حذف لسه</div>';
- return b.map(x=>`<div class="arow"><b>${esc(x.label||'')}<small>${esc(x.kind||'')} · ${fmt(x.at)}</small></b><span class="pill ${x.restored?'on':'no'}">${x.restored?'اترجعت':'متاحة'}</span>${x.restored?'':`<button class="sm" onclick="doRestore(${x.id})">رجّع</button>`}</div>`).join('')}
+ const cards=b.map(x=>`<div class="arow" data-bk="${x.id}" oncontextmenu="return bkMenu(event,${x.id})" onmousedown="bkHold(event,${x.id})" onmouseup="bkHoldEnd()" onmouseleave="bkHoldEnd()" ontouchstart="bkHold(event,${x.id})" ontouchend="bkHoldEnd()" ontouchmove="bkHoldEnd()"><b>${esc(x.label||'')}<small>${esc(BKKIND[x.kind]||x.kind||'')} · ${fmt(x.at)}</small></b><span class="pill ${x.restored?'on':'no'}">${x.restored?'اترجعت':'متاحة'}</span>${x.restored?'':`<button class="sm" onclick="doRestore(${x.id})">رجّع</button>`}</div>`).join('');
+ return cards+`<button class="btn sec2" style="margin:10px 0 0" onclick="askClearBk()">مسح الكل</button>`}
 async function loadTree(){const r=await api('tree');if(!r.ok)return;TREE=r.j;const e=$('#arl');if(e)e.innerHTML=areaRows();const k=$('#bkl');if(k)k.innerHTML=bkRows()}
 function findMgr(id){if(!TREE)return null;const A=(TREE.areas||[]).concat(TREE.looseManagers||[]);return A.find(x=>x.managerId===id)||null}
 function findArea(id){if(!TREE)return null;return (TREE.areas||[]).concat(TREE.looseManagers||[]).find(x=>x.id===id||x.managerId===id)||null}
