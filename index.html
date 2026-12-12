@@ -84,7 +84,7 @@ main{max-width:640px;margin:auto;padding:14px 14px 8px}
 .x{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;flex:none}
 .x:active{background:var(--off-bg);color:var(--off)}
 label{display:block;font-size:13.5px;font-weight:600;margin:14px 2px 6px}
-input.f,textarea.f{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;font-size:16px;outline:none}
+input.f,textarea.f,select.f{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;font-size:16px;outline:none}
 input.f.ltr{direction:ltr;text-align:right}
 textarea.f{height:150px;padding:12px;direction:ltr;text-align:left;font-size:16px;font-family:ui-monospace,Menlo,monospace}
 .f:focus{border-color:var(--acc);box-shadow:0 0 0 3px #1d4ed822}
@@ -132,6 +132,25 @@ textarea.f{height:150px;padding:12px;direction:ltr;text-align:left;font-size:16p
 .row.cmp{gap:6px;padding:10px}.row.cmp .av{width:38px;height:38px}.row.cmp .call{width:40px;height:40px}.row.cmp .call svg{width:19px;height:19px}.ic{width:40px;height:40px;border:0;background:transparent;color:var(--mut);border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0;margin-inline:-3px}.ic svg{width:18px;height:18px}.ic:active{background:#eef2f7;color:var(--navy)}.ic.dl{color:#c0504d}.ic.dl:active{background:var(--off-bg);color:var(--off)}
 .row.wr{flex-wrap:wrap}.acts{flex-basis:100%;display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}.ab{flex:1;height:44px;border-radius:12px;border:0;background:#eef2f7;color:var(--navy);display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}.ab svg{width:18px;height:18px}.ab.dl{background:var(--off-bg);color:var(--off)}.ab:active{opacity:.8}
 .tag.add{background:var(--on-bg);color:var(--on-ink)}.tag.del{background:var(--off-bg);color:var(--off-ink)}
+.tag.no{background:var(--off-bg);color:var(--off-ink)}
+.acb{display:flex;gap:8px;margin:0 0 10px;direction:rtl}
+.ac{border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700}
+.ac.ok{background:var(--on-bg);color:var(--on-ink)}.ac.no{background:var(--off-bg);color:var(--off-ink)}.ac.tot{background:#e8eef9;color:var(--navy2)}
+html[data-theme=dark] .ac.tot{background:#1a2a44;color:#cfe0f7}
+.acc{margin-top:8px}
+.auch{display:flex;align-items:center;gap:8px;margin:18px 4px 8px;flex-wrap:wrap}
+.auchip{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;font-size:12px;font-weight:800;letter-spacing:1.2px;padding:7px 13px;border-radius:99px;box-shadow:0 2px 8px #0b25452e}
+html[data-theme=dark] .auchip{background:linear-gradient(135deg,#1d4373,#2a5c9c);box-shadow:0 2px 10px #0007}
+.ausub{font-size:12.5px;color:var(--mut);font-weight:600}
+.arow b{font-size:16px;font-weight:700}
+.arow b small{display:block;font-size:12.5px;color:var(--mut);font-weight:400}
+.arow b small.ph{font-size:13px;direction:ltr;text-align:right;unicode-bidi:isolate}
+.lg .n small.ph{font-size:13px;color:var(--mut);direction:ltr;display:block;unicode-bidi:isolate}
+.pill{font-size:11px;font-weight:800;letter-spacing:.4px;padding:5px 10px;border-radius:99px;flex:none}
+.pill.on{background:var(--on-bg);color:var(--on-ink)}
+.pill.off{background:var(--off-bg);color:var(--off-ink)}
+.pill.no{background:#eef2f7;color:#475569}
+html[data-theme=dark] .pill.no{background:#22304a;color:#9fb0c7}
 .sm{height:38px;padding:0 14px;border-radius:10px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-weight:600;cursor:pointer;flex:none}
 
 #shf{position:fixed;left:0;right:0;top:0;bottom:calc(58px + env(safe-area-inset-bottom));width:100%;height:calc(100% - 58px - env(safe-area-inset-bottom));border:0;background:#05070f;z-index:5}
@@ -150,7 +169,7 @@ textarea.f{min-height:120px;direction:ltr;font-family:monospace}
 html[data-theme=dark]{color-scheme:dark;--bg:#0b1220;--card:#162033;--ink:#e8edf6;--mut:#9fb0c7;--line:#2c3a55;--on:#22c55e;--on-bg:#12301f;--on-ink:#86efac;--off:#ef4444;--off-bg:#3b1a1f;--off-ink:#fca5a5;--acc:#60a5fa;--navy2:#1a3a6b}
 html[data-theme=dark] header{background:linear-gradient(135deg,#0f1d36,#173158)}
 html[data-theme=dark] .card,html[data-theme=dark] .tile,html[data-theme=dark] .stat,html[data-theme=dark] .cvc,html[data-theme=dark] .cvd{box-shadow:0 1px 2px #0006}
-html[data-theme=dark] .search input,html[data-theme=dark] input.f,html[data-theme=dark] textarea.f{background:#0f1a2e;color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] .search input,html[data-theme=dark] input.f,html[data-theme=dark] textarea.f,html[data-theme=dark] select.f{background:#0f1a2e;color:var(--ink);border-color:var(--line)}
 html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#7d8da6}
 html[data-theme=dark] .f:focus,html[data-theme=dark] .search input:focus{box-shadow:0 0 0 3px #60a5fa44}
 html[data-theme=dark] .sheet{background:#162033;color:var(--ink)}
@@ -250,6 +269,14 @@ const api=async(p,b={})=>{let r;
  else if(p==='areabr')r=await rpc('app_set_area_branches',{p_token:token,p_id:b.id,p_codes:b.codes});
  else if(p==='addcov')r=await rpc('app_add_coverage',{p_token:token,p_staff_id:b.staff,p_home:b.home,p_cover:b.cover,p_shift:b.shift});
  else if(p==='delcov')r=await rpc('app_del_coverage',{p_token:token,p_id:b.id});
+ else if(p==='accounts')r=await rpc('app_accounts',{p_token:token});
+ else if(p==='tree')r=await rpc('app_admin_tree',{p_token:token});
+ else if(p==='addmgr')r=await rpc('app_add_area_manager',{p_token:token,p_name:b.name,p_phone:b.phone,p_code:b.code||null});
+ else if(p==='editmgr')r=await rpc('app_edit_manager',{p_token:token,p_id:b.id,p_name:b.name,p_phone:b.phone});
+ else if(p==='delmgr')r=await rpc('app_del_area_manager_safe',{p_token:token,p_id:b.id});
+ else if(p==='delbranchsafe')r=await rpc('app_del_branch_safe',{p_token:token,p_id:b.id});
+ else if(p==='addbrarea')r=await rpc('app_add_branch_in_area',{p_token:token,p_name:b.name,p_code:b.code||null,p_area_id:b.area});
+ else if(p==='restore')r=await rpc('app_restore_backup',{p_token:token,p_id:b.id});
  else if(p==='logout')r=await rpc('app_logout',{p_token:token});
  if(!r.ok&&r.j.error==='auth'&&token&&p!=='login'){logout(true);toast('انتهت الجلسة، ادخل تاني')}
  return r};
@@ -282,6 +309,7 @@ async function load(){const r=await api('data');if(r.ok){D=r.j;D.branches.sort((
 let lastV=null,lastFull=0;
 async function tick(){const r=await rpc('app_ver',{p_token:token});const v=r.ok&&r.j&&r.j.v;if(v&&v===lastV&&Date.now()-lastFull<300000)return;await load();if(!bad&&v){lastV=v;lastFull=Date.now()}else lastV=null}
 function live(){lastV=null;if(poll)clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&token&&!busy&&!$('#ov').innerHTML){tick();if(view==='admin'&&isAdmin())showLog()}},2000)}
+let accT=null;function accLive(){if(accT)clearInterval(accT);accT=setInterval(()=>{if(!document.hidden&&token&&view==='admin'&&isAdmin()&&!$('#ov').innerHTML)loadAcc()},5000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});
 const iAm=()=>D&&D.me.role==='staff'?D.staff.find(s=>s.id===D.me.id):null;
 const isAdmin=()=>D&&D.me.role==='admin';
@@ -400,6 +428,7 @@ function render(soft){
   h+=stats(base,lsc,lf)+'<div class="sec">'+(lf==='all'?'الكل':lf==='cov'?'تغطية النهارده':lf)+' ('+lst.length+')</div>'+(lst.length?lst.map(s=>staffRow(s,true,false)).join(''):`<div class="empty">${IC.people}<div>${lf==='cov'?'مفيش حد بيغطي النهارده':'مفيش حد هنا'}</div></div>`);
  }else if(view==='admin'&&isAdmin()){
   header('الإدارة','',true);
+  h+=`<div class="auch"><span class="auchip">ACTIVE USER</span><span class="ausub">مين فعّل ومين لسه</span></div><div class="card"><select class="f" onchange="acBr=this.value;drawAcc()" aria-label="فلتر الفرع"><option value="">كل الفروع</option>${D.branches.map(b=>`<option value="${b.id}"${acBr===b.id?' selected':''}>${esc(b.name)}</option>`).join('')}</select><div id="acl" class="acc"><div class="sk" style="height:60px"></div></div></div>`;
   h+=`<div class="sec">سجل اليوم · ${new Date().toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long'})}</div><div class="card" id="lg"><div class="sk" style="height:60px"></div></div>
   <button class="btn sec2" style="margin:0 0 12px" onclick="askClearLog()">مسح سجل التغييرات</button>
   ${areaAdmin()}<div class="sec">أدوات</div><div class="card"><button class="btn sec2" style="margin-top:0" onclick="exp()">تحميل نسخة احتياطية (ملف)</button>
@@ -408,6 +437,7 @@ function render(soft){
  app_set(h);
  if(act&&$('#'+act)&&act!=='ta'){const el=$('#'+act);el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}
  if(view==='admin'&&isAdmin()&&!soft&&!$('#lg').dataset.loaded)showLog();
+ if(view==='admin'&&isAdmin()){if(AC===null)loadAcc();accLive();if(TREE===null)loadTree()}
 }
 let lastH='';function app_set(h){const a=$('#app');if(view==='admin'&&a.querySelector('#rs')&&lastH===h)return;
  if(view==='admin'&&a.querySelector('#rs'))return; a.innerHTML=h;lastH=h}
@@ -415,16 +445,30 @@ async function tog(id,s,el){const n=s==='On'?'Off':'On';if(el){el.className=el.c
  const m=D.staff.find(x=>x.id===id);if(m)m.status=n;busy=true;
  const r=await api('status',{id,status:n});await new Promise(f=>setTimeout(f,260));busy=false;if(!r.ok)toast(r.j.error);await load()}
 function askAdd(b){modal(`<h3>إضافة موظف</h3><div class="hint">للفرع: ${esc(D.branches.find(x=>x.id===b).name)}</div><label for="an">الاسم</label><input class="f" id="an" autocomplete="off"><label for="ap">رقم الموبايل</label><input class="f ltr" id="ap" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"><div id="am"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" id="ab" onclick="addS('${b}')">إضافة</button></div>`);setTimeout(()=>$('#an').focus(),50)}
-async function addS(b){const bt=$('#ab');bt.disabled=true;const r=await api('addstaff',{name:$('#an').value,phone:$('#ap').value,branch:b});if(!r.ok){$('#am').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;bt.disabled=false;return}closeM();toast('اتضاف الموظف');await load()}
+async function addS(b){const bt=$('#ab');bt.disabled=true;const r=await api('addstaff',{name:$('#an').value,phone:$('#ap').value,branch:b});if(!r.ok){$('#am').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;bt.disabled=false;return}closeM();toast('اتضاف الموظف');AC=null;await load()}
 function askBranch(){modal(`<h3>إضافة فرع</h3><label for="bname">اسم الفرع</label><input class="f" id="bname" autocomplete="off"><label for="bc">كود الفرع (اختياري)</label><input class="f ltr" id="bc" autocapitalize="characters" placeholder="يتولد تلقائي لو سبته فاضي"><div id="bm"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" id="bb" onclick="addB()">حفظ</button></div>`);setTimeout(()=>$('#bname').focus(),50)}
 async function addB(){const bt=$('#bb');bt.disabled=true;const r=await api('addbranch',{name:$('#bname').value,code:$('#bc').value});if(!r.ok){$('#bm').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;bt.disabled=false;return}closeM();toast('اتضاف الفرع، ضيف الموظفين');await load();go('branch',r.j.id)}
-function askDelBranch(id){const b=D.branches.find(x=>x.id===id),n=D.staff.filter(s=>s.branchId===id).length;modal(`<h3>حذف الفرع بالكامل</h3><p style="margin:6px 0 0">هتحذف فرع <b>${esc(b.name)}</b> و<b>${n}</b> موظف فيه نهائيًا من التطبيق. الحذف نهائي ومينفعش يتراجع عنه.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="dbb" onclick="delB('${id}')">احذف الفرع</button></div>`)}
-async function delB(id){const bt=$('#dbb');bt.disabled=true;const r=await api('delbranch',{id});closeM();if(!r.ok)return toast(r.j.error);toast('اتحذف الفرع');await load();go('home')}
+function askDelBranch(id){const b=D.branches.find(x=>x.id===id),n=D.staff.filter(s=>s.branchId===id).length;modal(`<h3>حذف الفرع بالكامل</h3><p style="margin:6px 0 0">هتحذف فرع <b>${esc(b.name)}</b>${n?` و<b>${n}</b> موظف فيه`:''}. هتاخد نسخة احتياطية قبل الحذف، وتقدر ترجّعها من «الإدارة ← النسخ المحذوفة».</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="dbb" onclick="delB('${id}')">${n?`احذف الفرع و${n} موظف`:'احذف الفرع'}</button></div>`)}
+async function delB(id){const bt=$('#dbb');if(bt)bt.disabled=true;const r=await api('delbranchsafe',{id});if(!r.ok){closeM();return toast(r.j.error)}if(r.j&&r.j.fail){const sh=$('#ov').querySelector('.sheet');if(sh)sh.insertAdjacentHTML('beforeend',`<div class="msg err">${esc(r.j.fail)}</div>`);if(bt)bt.disabled=false;return}closeM();toast('اتحذف الفرع، النسخة محفوظة');TREE=null;await load();go('home')}
 function askEdit(id){const s=D.staff.find(x=>x.id===id);modal(`<h3>تعديل بيانات الموظف</h3><label for="en">الاسم</label><input class="f" id="en" autocomplete="off" value="${esc(s.name)}"><label for="ep">رقم الموبايل</label><input class="f ltr" id="ep" type="tel" inputmode="tel" value="${esc(s.phone||'')}"><div class="hint">لو غيرت الرقم، الموظف يدخل بالرقم الجديد وبنفس الـPIN.</div><div id="em"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" id="eb" onclick="editS('${id}')">حفظ</button></div>`);setTimeout(()=>$('#en').focus(),50)}
 async function editS(id){const bt=$('#eb');bt.disabled=true;const r=await api('editstaff',{id,name:$('#en').value,phone:$('#ep').value});if(!r.ok){$('#em').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;bt.disabled=false;return}closeM();toast(r.j.same?'مفيش تغيير':'اتحفظ التعديل');await load()}
 function askDel(id){const s=D.staff.find(x=>x.id===id);modal(`<h3>حذف موظف</h3><p style="margin:6px 0 0">هتحذف <b>${esc(s.name)}</b> من الفرع. التغيير بيتسجل والأدمن يقدر يتراجع عنه.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="db" onclick="delS('${id}')">حذف</button></div>`)}
 async function delS(id){const bt=$('#db');bt.disabled=true;const r=await api('delstaff',{id});closeM();if(!r.ok)toast(r.j.error);else toast('اتحذف الموظف');await load()}
 function logRow(c){return `<div class="lg"><div class="n"><b><span class="tag ${c.action==='join'?'add':c.action==='status'?'st':c.action==='addbranch'?'add':c.action==='delbranch'?'del':c.action==='edit'?'ed':c.action==='delete'?'del':c.action}">${c.action==='add'?'إضافة':c.action==='join'?'انضمام ذاتي':c.action==='addbranch'?'فرع جديد':c.action==='delbranch'?'حذف فرع':c.action==='edit'?'تعديل':c.action==='del'||c.action==='delete'?'حذف':'حالة → '+esc(c.status)}</span>${esc(c.name)}</b><small>${c.action==='delbranch'?esc('اتحذف '+(c.n||0)+' موظف مع الفرع')+'<br>':''}${c.action==='edit'?esc((c.old_name||'')+' ('+(c.old_phone||'')+') ← '+c.name+' ('+c.phone+')')+'<br>':''}${esc(c.branch)} · بواسطة ${esc(c.actor)} · ${fmt(c.t)}${c.undone?' · اتراجع عنه':''}</small></div>${c.undone?'':`<button class="sm" onclick="undo(${c.id})">تراجع</button>`}</div>`}
+let AC=null,acBr='';
+async function loadAcc(){const r=await api('accounts');if(!$('#acl'))return;if(!r.ok){$('#acl').innerHTML=`<div class="msg err" style="margin:0">${esc(r.j.error)}</div>`;return}AC=(r.j&&!Array.isArray(r.j)&&typeof r.j==='object')?r.j:{mgr:[],staff:[]};drawAcc()}
+function drawAcc(){const el=$('#acl');if(!el)return;const A=AC||{mgr:[],staff:[]};
+ const mgr=(A.mgr||[]).slice(),empAll=(A.staff||[]).filter(s=>!acBr||s.branchId===acBr);
+ const bi=id=>D.branches.findIndex(b=>b.id===id);
+ const byAct=(x,y)=>(x.act===y.act?0:x.act?-1:1)||String(x.name).localeCompare(String(y.name),'ar');
+ const mgrS=mgr.sort(byAct),emp=empAll.slice().sort((x,y)=>byAct(x,y)||(bi(x.branchId)-bi(y.branchId)));
+ const cnt=l=>`<div class="acb"><span class="ac ok">ONLINE ${l.filter(s=>s.act).length}</span><span class="ac no">OFFLINE ${l.filter(s=>!s.act).length}</span><span class="ac tot">الإجمالي ${l.length}</span></div>`;
+ const rowE=(s)=>`<div class="arow"><b>${esc(s.name)}${s.phone?`<small class="ph" dir="ltr">${esc(s.phone)}</small>`:''}<small>${esc(brName(s.branchId)||'')}</small></b><span class="pill ${s.act?'on':'off'}">${s.act?'ONLINE':'OFFLINE'}</span></div>`;
+ const rowM=(s)=>`<div class="arow"><b>${esc(s.name)}${s.phone?`<small class="ph" dir="ltr">${esc(s.phone)}</small>`:''}<small>مدير منطقة</small></b><span class="pill ${s.act?'on':(s.has?'off':'no')}">${s.act?'ONLINE':(s.has?'OFFLINE':'مفيش حساب')}</span></div>`;
+ el.innerHTML=`<div class="sec" style="margin:2px 2px 6px">مديرين المناطق</div>`+cnt(mgrS)+
+  (mgrS.length?mgrS.map(rowM).join(''):'<div class="empty" style="padding:12px">مفيش مديرين</div>')+
+  `<div class="sec" style="margin:16px 2px 6px">الموظفين</div>`+cnt(emp)+
+  (emp.length?emp.map(rowE).join(''):'<div class="empty" style="padding:12px">مفيش موظفين في الفرع ده</div>')}
 let logN=0;
 function askClearLog(){modal(`<h3>مسح سجل التغييرات</h3><p style="margin:6px 0 0">هتمسح سجل «مين في الفرع» كله نهائيًا. مش هيتمسح أي موظف ولا حالة ولا PIN، وسجل شيفتي مش هيتأثر. بعد المسح مش هتقدر تتراجع عن العمليات اللي كانت في السجل.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" id="clb" onclick="doClearLog()">امسح السجل</button></div>`)}
 async function doClearLog(){const bt=$('#clb');if(bt)bt.disabled=true;const r=await api('clearlog');closeM();if(!r.ok)return toast(r.j.error);toast('اتمسح السجل');const e=$('#lg');if(e){e.dataset.last='';e.innerHTML=''}showLog()}
@@ -438,7 +482,7 @@ async function showLog(more){const el=$('#lg');if(!el)return;const last=more&&el
 async function undo(id){const r=await api('undo',{id});if(!r.ok)toast(r.j.error);else toast('تم التراجع');await load();const e=$('#lg');if(e)e.dataset.last='';showLog()}
 async function exp(){const r=await api('export');if(!r.ok)return toast(r.j.error);const t=['الاسم\tالفرع\tالكود\tالتليفون\tالحالة'].concat(r.j.map(x=>[x.name,x.branch,x.code,x.phone,x.status].join('\t'))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/tab-separated-values'}));a.download='backup-'+new Date().toISOString().slice(0,10)+'.tsv';a.click();toast('اتحمّلت النسخة')}
 async function rst(){const p=$('#rs').value.replace(/\D/g,'').replace(/^2(?=01)/,'');const s=D.staff.find(x=>x.phone===p);if(!s){$('#rm').innerHTML='<div class="msg err">الرقم مش في الكشف</div>';return}
- const r=await api('reset',{id:s.id});$('#rm').innerHTML=r.ok?`<div class="msg ok">اتعمل ريسيت لـ ${esc(s.name)}. يفعّل حسابه من جديد.</div>`:`<div class="msg err">${esc(r.j.error)}</div>`;load()}
+ const r=await api('reset',{id:s.id});$('#rm').innerHTML=r.ok?`<div class="msg ok">اتعمل ريسيت لـ ${esc(s.name)}. يفعّل حسابه من جديد.</div>`:`<div class="msg err">${esc(r.j.error)}</div>`;if(r.ok)AC=null;load()}
 /* ===== تابات + ربط شيفتي ===== */
 let tab='br',pend=null;try{pend=JSON.parse(localStorage.getItem('wiw.pend')||'null')}catch(e){}
 const savePend=()=>{try{pend?localStorage.setItem('wiw.pend',JSON.stringify(pend)):localStorage.removeItem('wiw.pend')}catch(e){}};
@@ -465,13 +509,36 @@ window.addEventListener('online',flushPend);
 setInterval(()=>{if(pend)flushPend()},2000);
 /* ===== إدارة مديرين المناطق ===== */
 function rerenderAdmin(){$('#app').innerHTML='';lastH='';render()}
-function areaAdmin(){const ar=D.areas||[];return `<div class="sec">مديرين المناطق</div><div class="card"><div id="arl">${ar.map(a=>{const n=D.branches.filter(b=>b.areaId===a.id).length;return `<div class="arow"><b>${esc(a.name)}<br><small>${n} فرع</small></b><button onclick="askAreaBr('${a.id}')">الفروع</button><button onclick="askAreaRen('${a.id}')">اسم</button><button onclick="askAreaDel('${a.id}')" aria-label="حذف">🗑</button></div>`}).join('')||'<div class="empty" style="padding:10px">مفيش مديرين لسه</div>'}</div><label for="an2">إضافة مدير منطقة</label><input class="f" id="an2" autocomplete="off" placeholder="اسم المدير"><div id="am2"></div><button class="btn sec2" onclick="addArea()">إضافة</button></div>`}
-async function addArea(){const r=await api('addarea',{name:$('#an2').value});if(!r.ok){$('#am2').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;return}toast('اتضاف');await load();rerenderAdmin()}
+let TREE=null;
+function areaAdmin(){
+ const rows=TREE?areaRows():'<div class="sk" style="height:60px"></div>';
+ return `<div class="sec">مديرين المناطق</div><div class="card"><div id="arl">${rows}</div>
+ <label for="an2">اسم مدير المنطقة</label><input class="f" id="an2" autocomplete="off" placeholder="اسم المدير">
+ <label for="ap2">رقم الموبايل</label><input class="f ltr" id="ap2" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+ <label for="ac2">كود المدير (اختياري)</label><input class="f ltr" id="ac2" autocapitalize="characters" placeholder="يتولد تلقائي لو سبته فاضي">
+ <div class="hint">مفيش PIN هنا. المدير أول دخول بيحط الـPIN بتاعه بنفسه.</div><div id="am2"></div>
+ <button class="btn sec2" onclick="addArea()">إضافة مدير منطقة</button></div>
+ <div class="sec">النسخ المحذوفة</div><div class="card"><div id="bkl">${TREE?bkRows():'<div class="sk" style="height:40px"></div>'}</div></div>`}
+function areaRows(){const A=(TREE.areas||[]),L=(TREE.looseManagers||[]);const row=(a,loose)=>{const n=(a.branches||[]).length;
+ return `<div class="arow"><b>${esc(a.name)}${a.phone?`<small class="ph" dir="ltr">${esc(a.phone)}</small>`:''}<small>${loose?'من غير منطقة':n+' فرع'}${a.code?' · '+esc(a.code):''}</small></b><span class="pill ${a.act?'on':(a.has?'off':'no')}">${a.act?'ONLINE':(a.has?'OFFLINE':'مفيش حساب')}</span><div class="acts"><button class="ab" onclick="askAreaBr('${a.id}')">الفروع</button><button class="ab" onclick="askMgrEdit('${a.managerId||''}')">تعديل</button><button class="ab dl" onclick="askMgrDel('${a.managerId||''}')">حذف</button></div></div>`};
+ const out=A.map(a=>row(a,false)).concat(L.map(a=>row(a,true)));
+ return out.length?out.join(''):'<div class="empty" style="padding:10px">مفيش مديرين لسه</div>'}
+function bkRows(){const b=TREE.backups||[];if(!b.length)return '<div class="empty" style="padding:10px">مفيش حذف لسه</div>';
+ return b.map(x=>`<div class="arow"><b>${esc(x.label||'')}<small>${esc(x.kind||'')} · ${fmt(x.at)}</small></b><span class="pill ${x.restored?'on':'no'}">${x.restored?'اترجعت':'متاحة'}</span>${x.restored?'':`<button class="sm" onclick="doRestore(${x.id})">رجّع</button>`}</div>`).join('')}
+async function loadTree(){const r=await api('tree');if(!r.ok)return;TREE=r.j;const e=$('#arl');if(e)e.innerHTML=areaRows();const k=$('#bkl');if(k)k.innerHTML=bkRows()}
+function findMgr(id){if(!TREE)return null;const A=(TREE.areas||[]).concat(TREE.looseManagers||[]);return A.find(x=>x.managerId===id)||null}
+function askMgrEdit(id){const a=findMgr(id);if(!a)return;modal(`<h3>تعديل مدير المنطقة</h3><label for="mn">الاسم</label><input class="f" id="mn" value="${esc(a.name)}"><label for="mp">رقم الموبايل</label><input class="f ltr" id="mp" type="tel" inputmode="tel" value="${esc(a.phone||'')}"><div id="mm"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" onclick="doMgrEdit('${id}')">حفظ</button></div>`)}
+async function doMgrEdit(id){const r=await api('editmgr',{id,name:$('#mn').value,phone:$('#mp').value});if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail){$('#mm').innerHTML=`<div class="msg err">${esc(r.j.fail)}</div>`;return}closeM();toast('اتحفظ');TREE=null;await load();await loadTree()}
+function askMgrDel(id){const a=findMgr(id);if(!a)return;modal(`<h3>حذف ${esc(a.name)}؟</h3><p style="margin:6px 0 0">هيتشال حساب المدير، وفروعه هتفضل موجودة بس من غير مدير. هتاخد نسخة احتياطية وتقدر ترجّعها.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" onclick="doMgrDel('${id}')">حذف المدير</button></div>`)}
+async function doMgrDel(id){const r=await api('delmgr',{id});if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail)return toast(r.j.fail);closeM();toast('اتحذف المدير، النسخة محفوظة');TREE=null;await load();await loadTree()}
+async function doRestore(id){const r=await api('restore',{id});if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail)return toast(r.j.fail);toast('اترجع');TREE=null;await load();await loadTree()}
+async function addArea(){const n=$('#an2').value,p=$('#ap2').value,c=($('#ac2')||{}).value||null;const r=await api('addmgr',{name:n,phone:p,code:c});if(!r.ok){$('#am2').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;return}if(r.j&&r.j.fail){$('#am2').innerHTML=`<div class="msg err">${esc(r.j.fail)}</div>`;return}toast('اتضاف المدير');TREE=null;await load();await loadTree()}
 function askAreaRen(id){const a=D.areas.find(x=>x.id===id);modal(`<h3>تغيير الاسم</h3><input class="f" id="arn" value="${esc(a.name)}"><div id="arm"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" onclick="doAreaRen('${id}')">حفظ</button></div>`)}
 async function doAreaRen(id){const r=await api('renarea',{id,name:$('#arn').value});if(!r.ok){$('#arm').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;return}closeM();await load();rerenderAdmin()}
 function askAreaDel(id){const a=D.areas.find(x=>x.id===id);modal(`<h3>حذف ${esc(a.name)}؟</h3><p style="margin:6px 0 0">الفروع هتفضل زي ما هي، بس من غير مدير منطقة.</p><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn danger" onclick="doAreaDel('${id}')">حذف</button></div>`)}
 async function doAreaDel(id){const r=await api('delarea',{id});closeM();if(!r.ok)return toast(r.j.error);await load();rerenderAdmin()}
-function askAreaBr(id){const a=D.areas.find(x=>x.id===id);const cur=D.branches.filter(b=>b.areaId===id).map(b=>b.code).join('\n');modal(`<h3>فروع ${esc(a.name)}</h3><div class="hint">اكتب كود كل فرع في سطر (أو بمسافة/فاصلة). أي فرع هتكتبه هيتنقل لمديره الجديد.</div><textarea class="f" id="arc" dir="ltr">${esc(cur)}</textarea><div id="arm"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" onclick="doAreaBr('${id}')">حفظ</button></div>`)}
+function askAreaBr(id){const a=(TREE?(TREE.areas||[]).find(x=>x.id===id):null)||D.areas.find(x=>x.id===id);const cur=D.branches.filter(b=>b.areaId===id).map(b=>b.code).join('\n');modal(`<h3>فروع ${esc(a.name)}</h3><div class="hint">اكتب كود كل فرع في سطر (أو بمسافة/فاصلة). أي فرع هتكتبه هيتنقل لمديره الجديد.</div><textarea class="f" id="arc" dir="ltr">${esc(cur)}</textarea><div id="arm"></div><div class="two"><button class="btn sec2" onclick="closeM()">إلغاء</button><button class="btn" onclick="doAreaBr('${id}')">حفظ</button></div><div class="sec" style="margin:16px 2px 6px">إضافة فرع جديد للمنطقة</div><input class="f" id="nb1" placeholder="اسم الفرع"><input class="f ltr" id="nb2" placeholder="كود الفرع (اختياري)"><button class="btn sec2" style="margin-top:10px" onclick="addBrArea('${id}')">أضف فرع</button>`)}
+async function addBrArea(id){const r=await api('addbrarea',{name:$('#nb1').value,code:($('#nb2')||{}).value||null,area:id});if(!r.ok)return toast(r.j.error);if(r.j&&r.j.fail)return toast(r.j.fail);closeM();toast('اتضاف الفرع');TREE=null;await load();await loadTree()}
 async function doAreaBr(id){const codes=$('#arc').value.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);const r=await api('areabr',{id,codes});if(!r.ok){$('#arm').innerHTML=`<div class="msg err">${esc(r.j.error)}</div>`;return}if(r.j&&r.j.fail){$('#arm').innerHTML=`<div class="msg err">${esc(r.j.fail)}: ${esc((r.j.missing||[]).join(' '))}</div>`;return}closeM();toast('اتحفظ');await load();rerenderAdmin()}
 
 /* auto-update: reload when a new version is published, only when it is safe */
