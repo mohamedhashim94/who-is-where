@@ -527,8 +527,8 @@ function tabsUI(){const tb=$('#tb'),f=$('#shf');const staff=!!(token&&D&&D.me);
  tb.innerHTML=`<button class="${tab==='br'?'a':''}" onclick="setTab('br')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg>مين في الفرع</button><button class="${tab==='sh'?'a':''}" onclick="setTab('sh')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>شيفتي</button>`;
  f.style.display=tab==='sh'?'block':'none';document.body.classList.toggle('onSh',tab==='sh')}
 function setTab(t){tab=t;tabsUI();if(t==='br'&&token)load();tellShefty()}
-function tellShefty(){const f=$('#shf');if(!f||!f.dataset.on||!f.contentWindow)return;const m=iAm();
- try{f.contentWindow.postMessage({src:'app',type:'me',name:m?m.name:'',status:m?m.status:'',pending:pend?pend.status:null,t:Date.now()},location.origin)}catch(e){}}
+function tellShefty(){const f=$('#shf');if(!f||!f.dataset.on||!f.contentWindow)return;const m=iAm();const adm=!!(D&&D.me&&D.me.role==='admin');
+ try{f.contentWindow.postMessage({src:'app',type:'me',name:m?m.name:(adm?'الأدمن':''),status:m?m.status:'',admin:adm,pending:pend?pend.status:null,t:Date.now()},location.origin)}catch(e){}}
 function afterLoad(){tabsUI();tellShefty();flushPend()}
 let flushing=false;
 async function flushPend(){if(!pend||flushing||!token)return;flushing=true;
