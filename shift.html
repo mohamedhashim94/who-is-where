@@ -1356,13 +1356,16 @@ function renderLink(){
   $('#linkForm').style.display='none'; $('#linkInfo').style.display='';
   $('#linkOff').style.display='none';
   const auto=(S.link&&S.link.auto!==false);
+  const adm=!!BR.admin;
   $('#swLink').classList.toggle('on',auto); $('#swLink').setAttribute('aria-checked',auto);
-  $('#linkNote').textContent='بصمة الدخول هنا بتخلّي حالتك On في تاب "مين في الفرع"، وبصمة الخروج بتخليها Off.';
-  $('#linkState').textContent=(BR.name?'حسابك: '+BR.name+' • ':'')+(BR.status?'حالتك في الفرع دلوقتي: '+BR.status:'')+(BR.pending?' (بتتبعت...)':'');
+  if($('#swLink')) $('#swLink').style.display=adm?'none':'';
+  $('#linkNote').textContent=adm?'إنت داخل كأدمن: بصمتك بتتسجل في سجلك وعدّادك هنا بس، ومش بتغيّر حالتك في تاب «مين في الفرع».':'بصمة الدخول هنا بتخلّي حالتك On في تاب "مين في الفرع"، وبصمة الخروج بتخليها Off.';
+  $('#linkState').textContent=adm?('حسابك: '+(BR.name||'الأدمن')+' • البصمة هنا لسجلك بس'):((BR.name?'حسابك: '+BR.name+' • ':'')+(BR.status?'حالتك في الفرع دلوقتي: '+BR.status:'')+(BR.pending?' (بتتبعت...)':''));
   const c=$('#brChip'); if(c){ c.textContent=BR.status?('الفرع: '+BR.status):''; c.className='brchip '+(BR.status||''); }
 }
 function branchSync(status){
   if(!EMBED) return;
+  if(BR.admin) return;
   if(S.link&&S.link.auto===false) return;
   try{ window.parent.postMessage({src:'shefty',type:'shift',status:status},location.origin); }catch(e){}
 }
@@ -1370,7 +1373,7 @@ function branchFlush(){}
 $('#swLink').addEventListener('click',()=>{ if(!S.link) S.link={auto:true}; S.link.auto=(S.link.auto===false); saveState(); renderLink(); });
 window.addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==window.parent||!e.data||e.data.src!=='app') return;
-  if(e.data.type==='me'){ BR={name:e.data.name||'',status:e.data.status||'',pending:e.data.pending||null}; renderLink(); }
+  if(e.data.type==='me'){ BR={name:e.data.name||'',status:e.data.status||'',admin:!!e.data.admin,pending:e.data.pending||null}; renderLink(); }
 });
 if(EMBED){ try{ window.parent.postMessage({src:'shefty',type:'ready'},location.origin); }catch(e){} }
 
